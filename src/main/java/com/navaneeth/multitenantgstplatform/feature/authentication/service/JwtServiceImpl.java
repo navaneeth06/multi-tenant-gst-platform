@@ -13,7 +13,6 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Date;
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -41,15 +40,10 @@ public class JwtServiceImpl implements JwtService {
                 ? user.getTenant().getId().toString()
                 : null;
 
-        List<String> roleIds = user.getRoles().stream()
-                .map(role -> role.getId().toString())
-                .toList();
-
         return Jwts.builder()
                 .subject(user.getId().toString())
                 .claim("username", user.getUsername())
                 .claim("tenantId", tenantId)
-                .claim("roleIds", roleIds)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiry))
                 .signWith(secretKey)
@@ -77,17 +71,9 @@ public class JwtServiceImpl implements JwtService {
             String tenantIdClaim = claims.get("tenantId", String.class);
             UUID tenantId = tenantIdClaim != null ? UUID.fromString(tenantIdClaim) : null;
 
-            @SuppressWarnings("unchecked")
-            List<String> rawRoleIds = claims.get("roleIds", List.class);
-
-            List<UUID> roleIds = rawRoleIds.stream()
-                    .map(UUID::fromString)
-                    .toList();
-
-            return new JwtTokenData(userId, username, tenantId, roleIds);
+            return new JwtTokenData(userId, username, tenantId);
 
         } catch (Exception e) {
-            System.out.println("err" + e.getMessage());
             throw new InvalidTokenException("Invalid or expired token");
         }
     }

@@ -44,7 +44,6 @@ public class AuthenticationEntryPoint
                 authorizationHeader.startsWith("Bearer ")) {
 
             message = "Invalid or expired token";
-            System.out.println(exception.getMessage());
 
         } else {
 

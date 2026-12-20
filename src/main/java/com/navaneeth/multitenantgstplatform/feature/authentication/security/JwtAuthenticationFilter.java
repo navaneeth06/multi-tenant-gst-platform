@@ -1,5 +1,8 @@
 package com.navaneeth.multitenantgstplatform.feature.authentication.security;
 
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import com.navaneeth.multitenantgstplatform.feature.authentication.repository.UserRepository;
+import com.navaneeth.multitenantgstplatform.feature.authentication.entity.User;
 import com.navaneeth.multitenantgstplatform.common.exception.InvalidTokenException;
 import com.navaneeth.multitenantgstplatform.feature.authentication.dto.JwtTokenData;
 import com.navaneeth.multitenantgstplatform.feature.authentication.service.JwtService;
@@ -14,31 +17,47 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.Collections;
+import java.util.List;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
+    private final UserRepository userRepository;
 
-    public JwtAuthenticationFilter(JwtService jwtService) {
+    public JwtAuthenticationFilter(JwtService jwtService, UserRepository userRepository) {
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
     }
 
+    // Loaded from the database so role changes and deactivation apply immediately.
     private UsernamePasswordAuthenticationToken createAuthentication(JwtTokenData tokenData) {
 
+        User user = userRepository.findByIdWithPermissions(tokenData.userId())
+                .filter(User::canAccessPlatform)
+                .orElseThrow(() -> new InvalidTokenException("User is no longer active"));
+
         JwtAuthentication principal = new JwtAuthentication(
-                tokenData.userId(),
-                tokenData.username(),
-                tokenData.tenantId(),
-                tokenData.roleIds()
+                user.getId(),
+                user.getUsername(),
+                user.isPlatformAdmin() ? null : user.getTenant().getId()
         );
 
-        return new UsernamePasswordAuthenticationToken(
-                principal,
-                null,
-                Collections.emptyList()
-        );
+        return new UsernamePasswordAuthenticationToken(principal, null, authoritiesOf(user));
+    }
+
+    private List<SimpleGrantedAuthority> authoritiesOf(User user) {
+
+        if (user.isPlatformAdmin()) {
+            return List.of(new SimpleGrantedAuthority("ROLE_PLATFORM_ADMIN"));
+        }
+
+        return user.getRoles().stream()
+                .flatMap(role -> role.getPermissions().stream())
+                .map(permission -> permission.getModule().getSlug() + ":" + permission.getAction())
+                .distinct()
+                .map(SimpleGrantedAuthority::new)
+                .toList();
     }
 
     @Override
