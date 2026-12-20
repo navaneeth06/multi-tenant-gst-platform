@@ -64,12 +64,15 @@ public class Invoice {
     private BigDecimal subtotal;
 
     @Column(name = "total_cgst", nullable = false, precision = 18, scale = 2)
+    @Builder.Default
     private BigDecimal totalCgst = BigDecimal.ZERO;
 
     @Column(name = "total_sgst", nullable = false, precision = 18, scale = 2)
+    @Builder.Default
     private BigDecimal totalSgst = BigDecimal.ZERO;
 
     @Column(name = "total_igst", nullable = false, precision = 18, scale = 2)
+    @Builder.Default
     private BigDecimal totalIgst = BigDecimal.ZERO;
 
     @Column(name = "grand_total", nullable = false, precision = 18, scale = 2)
@@ -77,6 +80,7 @@ public class Invoice {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
+    @Builder.Default
     private InvoiceStatus status = InvoiceStatus.DRAFT;
 
     @Column(length = 100)

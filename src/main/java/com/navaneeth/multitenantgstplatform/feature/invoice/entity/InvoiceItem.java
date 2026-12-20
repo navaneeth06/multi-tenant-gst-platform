@@ -45,12 +45,15 @@ public class InvoiceItem {
     private BigDecimal lineSubtotal;
 
     @Column(name = "line_cgst", nullable = false, precision = 18, scale = 2)
+    @Builder.Default
     private BigDecimal lineCgst = BigDecimal.ZERO;
 
     @Column(name = "line_sgst", nullable = false, precision = 18, scale = 2)
+    @Builder.Default
     private BigDecimal lineSgst = BigDecimal.ZERO;
 
     @Column(name = "line_igst", nullable = false, precision = 18, scale = 2)
+    @Builder.Default
     private BigDecimal lineIgst = BigDecimal.ZERO;
 
     @Column(name = "line_total", nullable = false, precision = 18, scale = 2)

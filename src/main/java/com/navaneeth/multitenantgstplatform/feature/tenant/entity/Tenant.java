@@ -32,6 +32,7 @@ public class Tenant {
 
     private String phone;
 
+    @Builder.Default
     private Boolean active = true;
     @CreationTimestamp
     private LocalDateTime createdAt;

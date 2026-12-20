@@ -52,6 +52,7 @@ public class Product {
     private Unit unit;
 
     @Column(nullable = false)
+    @Builder.Default
     private boolean active = true;
 
     @CreationTimestamp
