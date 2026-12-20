@@ -1,5 +1,6 @@
 package com.navaneeth.multitenantgstplatform.feature.invoice.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.navaneeth.multitenantgstplatform.common.factory.ApiResponseFactory;
 import com.navaneeth.multitenantgstplatform.common.response.ApiResponse;
 import com.navaneeth.multitenantgstplatform.feature.invoice.dto.CreateInvoiceRequest;
@@ -29,6 +30,7 @@ public class InvoiceController {
     }
 
 
+    @PreAuthorize("hasAuthority('invoice:add')")
     @PostMapping
     public ResponseEntity<ApiResponse<InvoiceResponse>> createInvoice(
             @Valid @RequestBody CreateInvoiceRequest request,
@@ -49,6 +51,7 @@ public class InvoiceController {
     }
 
 
+    @PreAuthorize("hasAuthority('invoice:view')")
     @GetMapping
     public ResponseEntity<ApiResponse<List<InvoiceResponse>>> getInvoices(
             @RequestParam(required = false) UUID branchId
@@ -66,6 +69,7 @@ public class InvoiceController {
     }
 
 
+    @PreAuthorize("hasAuthority('invoice:view')")
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<InvoiceResponse>> getInvoice(
             @PathVariable UUID id

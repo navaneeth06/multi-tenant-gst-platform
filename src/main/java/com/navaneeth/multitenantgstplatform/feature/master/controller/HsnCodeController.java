@@ -1,5 +1,6 @@
 package com.navaneeth.multitenantgstplatform.feature.master.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.navaneeth.multitenantgstplatform.common.factory.ApiResponseFactory;
 import com.navaneeth.multitenantgstplatform.common.response.ApiResponse;
 import com.navaneeth.multitenantgstplatform.feature.master.dto.CreateHsnCodeRequest;
@@ -29,6 +30,7 @@ public class HsnCodeController {
     }
 
 
+    @PreAuthorize("hasRole('PLATFORM_ADMIN')")
     @PostMapping
     public ResponseEntity<ApiResponse<HsnCodeResponse>> createHsnCode(
             @Valid @RequestBody CreateHsnCodeRequest request
@@ -78,6 +80,7 @@ public class HsnCodeController {
     }
 
 
+    @PreAuthorize("hasRole('PLATFORM_ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<HsnCodeResponse>> updateHsnCode(
             @PathVariable UUID id,
@@ -96,6 +99,7 @@ public class HsnCodeController {
     }
 
 
+    @PreAuthorize("hasRole('PLATFORM_ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteHsnCode(
             @PathVariable UUID id

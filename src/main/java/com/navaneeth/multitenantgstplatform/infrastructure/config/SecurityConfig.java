@@ -1,5 +1,6 @@
 package com.navaneeth.multitenantgstplatform.infrastructure.config;
 
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import com.navaneeth.multitenantgstplatform.feature.authentication.security.AuthenticationEntryPoint;
 import com.navaneeth.multitenantgstplatform.feature.authentication.security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
@@ -14,6 +15,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -45,7 +47,6 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/refresh").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/tenants").permitAll()
                         .anyRequest().authenticated()
                 )
 

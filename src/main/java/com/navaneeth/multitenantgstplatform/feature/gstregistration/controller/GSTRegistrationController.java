@@ -1,5 +1,6 @@
 package com.navaneeth.multitenantgstplatform.feature.gstregistration.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.navaneeth.multitenantgstplatform.common.factory.ApiResponseFactory;
 import com.navaneeth.multitenantgstplatform.common.response.ApiResponse;
 import com.navaneeth.multitenantgstplatform.feature.gstregistration.dto.CreateGSTRegistrationRequest;
@@ -28,6 +29,7 @@ public class GSTRegistrationController {
     }
 
 
+    @PreAuthorize("hasAuthority('gst-registration:add')")
     @PostMapping
     public ResponseEntity<ApiResponse<GSTRegistrationResponse>> createRegistration(
             @Valid @RequestBody CreateGSTRegistrationRequest request
@@ -45,6 +47,7 @@ public class GSTRegistrationController {
     }
 
 
+    @PreAuthorize("hasAuthority('gst-registration:view')")
     @GetMapping
     public ResponseEntity<ApiResponse<List<GSTRegistrationResponse>>> getRegistrations() {
 
@@ -60,6 +63,7 @@ public class GSTRegistrationController {
     }
 
 
+    @PreAuthorize("hasAuthority('gst-registration:view')")
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<GSTRegistrationResponse>> getRegistration(
             @PathVariable UUID id
@@ -77,6 +81,7 @@ public class GSTRegistrationController {
     }
 
 
+    @PreAuthorize("hasAuthority('gst-registration:delete')")
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deactivateRegistration(
             @PathVariable UUID id

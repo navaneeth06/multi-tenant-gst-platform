@@ -1,5 +1,6 @@
 package com.navaneeth.multitenantgstplatform.feature.master.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.navaneeth.multitenantgstplatform.common.factory.ApiResponseFactory;
 import com.navaneeth.multitenantgstplatform.common.response.ApiResponse;
 import com.navaneeth.multitenantgstplatform.feature.master.dto.CreateUnitRequest;
@@ -29,6 +30,7 @@ public class UnitController {
     }
 
 
+    @PreAuthorize("hasRole('PLATFORM_ADMIN')")
     @PostMapping
     public ResponseEntity<ApiResponse<UnitResponse>> createUnit(
             @Valid @RequestBody CreateUnitRequest request
@@ -78,6 +80,7 @@ public class UnitController {
     }
 
 
+    @PreAuthorize("hasRole('PLATFORM_ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<UnitResponse>> updateUnit(
             @PathVariable UUID id,
@@ -96,6 +99,7 @@ public class UnitController {
     }
 
 
+    @PreAuthorize("hasRole('PLATFORM_ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteUnit(
             @PathVariable UUID id

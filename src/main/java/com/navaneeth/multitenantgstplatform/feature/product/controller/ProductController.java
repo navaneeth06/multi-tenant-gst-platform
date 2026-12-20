@@ -1,5 +1,6 @@
 package com.navaneeth.multitenantgstplatform.feature.product.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.navaneeth.multitenantgstplatform.common.factory.ApiResponseFactory;
 import com.navaneeth.multitenantgstplatform.common.response.ApiResponse;
 import com.navaneeth.multitenantgstplatform.feature.product.dto.CreateProductRequest;
@@ -30,6 +31,7 @@ public class ProductController {
     }
 
 
+    @PreAuthorize("hasAuthority('product:add')")
     @PostMapping
     public ResponseEntity<ApiResponse<ProductResponse>> createProduct(
             @Valid @RequestBody CreateProductRequest request
@@ -49,6 +51,7 @@ public class ProductController {
     }
 
 
+    @PreAuthorize("hasAuthority('product:view')")
     @GetMapping
     public ResponseEntity<ApiResponse<List<ProductResponse>>> getProducts(
             @RequestParam(required = false) String search,
@@ -67,6 +70,7 @@ public class ProductController {
     }
 
 
+    @PreAuthorize("hasAuthority('product:view')")
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<ProductResponse>> getProduct(
             @PathVariable UUID id
@@ -84,6 +88,7 @@ public class ProductController {
     }
 
 
+    @PreAuthorize("hasAuthority('product:edit')")
     @PatchMapping("/{id}")
     public ResponseEntity<ApiResponse<ProductResponse>> updateProduct(
             @PathVariable UUID id,
@@ -102,6 +107,7 @@ public class ProductController {
     }
 
 
+    @PreAuthorize("hasAuthority('product:delete')")
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteProduct(
             @PathVariable UUID id

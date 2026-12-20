@@ -1,5 +1,6 @@
 package com.navaneeth.multitenantgstplatform.feature.authorization.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.navaneeth.multitenantgstplatform.common.factory.ApiResponseFactory;
 import com.navaneeth.multitenantgstplatform.common.response.ApiResponse;
 import com.navaneeth.multitenantgstplatform.feature.authorization.dto.RolePermissionRequest;
@@ -26,6 +27,7 @@ public class RolePermissionController {
         this.apiResponseFactory = apiResponseFactory;
     }
 
+    @PreAuthorize("hasAuthority('role-permission:view')")
     @GetMapping("/{roleId}/permissions")
     public ResponseEntity<ApiResponse<RolePermissionResponse>> getPermissions(
             @PathVariable UUID roleId
@@ -39,6 +41,7 @@ public class RolePermissionController {
         );
     }
 
+    @PreAuthorize("hasAuthority('role-permission:edit')")
     @PutMapping("/{roleId}/permissions")
     public ResponseEntity<ApiResponse<RolePermissionResponse>> updatePermissions(
             @PathVariable UUID roleId,

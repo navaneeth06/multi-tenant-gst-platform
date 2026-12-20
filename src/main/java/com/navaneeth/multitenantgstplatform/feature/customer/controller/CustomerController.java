@@ -1,5 +1,6 @@
 package com.navaneeth.multitenantgstplatform.feature.customer.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.navaneeth.multitenantgstplatform.common.factory.ApiResponseFactory;
 import com.navaneeth.multitenantgstplatform.common.response.ApiResponse;
 import com.navaneeth.multitenantgstplatform.feature.customer.dto.CreateCustomerRequest;
@@ -30,6 +31,7 @@ public class CustomerController {
     }
 
 
+    @PreAuthorize("hasAuthority('customer:add')")
     @PostMapping
     public ResponseEntity<ApiResponse<CustomerResponse>> createCustomer(
             @Valid @RequestBody CreateCustomerRequest request
@@ -49,6 +51,7 @@ public class CustomerController {
     }
 
 
+    @PreAuthorize("hasAuthority('customer:view')")
     @GetMapping
     public ResponseEntity<ApiResponse<List<CustomerResponse>>> getCustomers(
             @RequestParam(required = false) String search
@@ -66,6 +69,7 @@ public class CustomerController {
     }
 
 
+    @PreAuthorize("hasAuthority('customer:view')")
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<CustomerResponse>> getCustomer(
             @PathVariable UUID id
@@ -83,6 +87,7 @@ public class CustomerController {
     }
 
 
+    @PreAuthorize("hasAuthority('customer:edit')")
     @PatchMapping("/{id}")
     public ResponseEntity<ApiResponse<CustomerResponse>> updateCustomer(
             @PathVariable UUID id,
@@ -101,6 +106,7 @@ public class CustomerController {
     }
 
 
+    @PreAuthorize("hasAuthority('customer:delete')")
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteCustomer(
             @PathVariable UUID id
