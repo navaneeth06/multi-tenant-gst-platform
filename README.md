@@ -22,7 +22,7 @@ and tenant data isolation.
   do it.
 - **GST invoicing:** Invoice workflows are being developed to calculate CGST, SGST, or IGST based on applicable
   transaction rules.
-- **Transactional invoice numbering:** Implementing a per-branch invoice counter designed to maintain sequential
+- **Transactional invoice numbering:** Implementing a per-GSTIN invoice counter designed to maintain sequential
   numbering within each financial year under concurrent requests.
 - **Historical invoice accuracy:** Invoice-item snapshots are part of the invoice design to preserve historical prices
   and GST rates when product information changes.
@@ -31,7 +31,7 @@ and tenant data isolation.
 
 | Engineering challenge           | Approach                                                                                                                                                                                    |
 |---------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Transactional invoice numbering | Use a per-branch counter row locked with PostgreSQL `SELECT ... FOR UPDATE` within the invoice transaction. The counter update and invoice insert must participate in the same transaction. |
+| Transactional invoice numbering | Use a per-GSTIN, per-financial-year counter row locked with PostgreSQL `SELECT ... FOR UPDATE` within the invoice transaction. The counter update and invoice insert must participate in the same transaction. |
 | Tenant isolation                | Resolve tenant identity from the authenticated JWT rather than trusting client-supplied tenant identifiers. Scope tenant-owned data access to the authenticated tenant.                     |
 | Branch-level authorization      | Maintain branch access grants separately from user roles, allowing permissions to be scoped by both capability and location.                                                                |
 | Historical invoice correctness  | Snapshot unit prices and GST rates onto invoice items at creation time so later product changes do not alter historical invoice values.                                                     |
@@ -285,8 +285,8 @@ available endpoints.
 - GSTN integration targets the government sandbox; the project does not file actual GST returns.
 - The initial scope focuses on standard forward-charge GST.
 - Cess, reverse charge, and composition schemes are outside the current scope.
-- Multiple branches under a GST registration may maintain separate invoice series, subject to applicable
-  invoice-numbering rules and the project's requirements.
+- Branches under the same GST registration share one invoice series, because invoice numbers must be unique per GSTIN
+  within a financial year.
 - Invoice concurrency guarantees, idempotency, and branch-access enforcement require implementation and verification
   before being considered complete.
 - PDF generation, reporting, audit logging, and additional reliability features remain on the roadmap.
