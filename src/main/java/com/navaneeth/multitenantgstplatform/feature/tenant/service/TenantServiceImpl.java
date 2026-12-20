@@ -1,5 +1,15 @@
 package com.navaneeth.multitenantgstplatform.feature.tenant.service;
 
+import com.navaneeth.multitenantgstplatform.feature.authorization.repository.PermissionRepository;
+import com.navaneeth.multitenantgstplatform.feature.authorization.repository.RoleRepository;
+import com.navaneeth.multitenantgstplatform.feature.authorization.entity.Role;
+import com.navaneeth.multitenantgstplatform.feature.authentication.repository.UserRepository;
+import com.navaneeth.multitenantgstplatform.feature.authentication.entity.User;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.Set;
+import java.util.HashSet;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import com.navaneeth.multitenantgstplatform.common.exception.AppException;
 import com.navaneeth.multitenantgstplatform.feature.tenant.dto.CreateTenantRequest;
@@ -15,14 +25,14 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class TenantServiceImpl implements TenantService {
     private final TenantRepository tenantRepository;
     private final TenantMapper tenantMapper;
-
-    public TenantServiceImpl(TenantRepository tenantRepository, TenantMapper tenantMapper) {
-        this.tenantRepository = tenantRepository;
-        this.tenantMapper = tenantMapper;
-    }
+    private final RoleRepository roleRepository;
+    private final PermissionRepository permissionRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public List<TenantResponse> getAllTenants() {
@@ -43,7 +53,13 @@ public class TenantServiceImpl implements TenantService {
     }
 
     @Override
+    @Transactional
     public TenantResponse createTenant(CreateTenantRequest request) {
+
+        String adminEmail = User.normalizeEmail(request.getAdmin().email());
+        if (userRepository.existsByEmail(adminEmail)) {
+            throw new AppException("Email already in use", HttpStatus.CONFLICT);
+        }
 
         Tenant tenant = Tenant.builder()
                 .name(request.getName())
@@ -55,10 +71,33 @@ public class TenantServiceImpl implements TenantService {
 
         Tenant savedTenant = tenantRepository.save(tenant);
 
-        return TenantResponse.builder()
-                .id(savedTenant.getId())
-                .name(savedTenant.getName())
-                .build();
+        createFirstAdmin(savedTenant, request.getAdmin(), adminEmail);
+
+        return tenantMapper.toResponse(savedTenant);
+    }
+
+    private void createFirstAdmin(Tenant tenant, CreateTenantRequest.Admin admin, String email) {
+
+        Role adminRole = roleRepository.save(
+                Role.builder()
+                        .tenant(tenant)
+                        .name("Admin")
+                        .slug("admin")
+                        .description("Full access to this business")
+                        .permissions(new HashSet<>(permissionRepository.findAll()))
+                        .build()
+        );
+
+        userRepository.save(
+                User.builder()
+                        .tenant(tenant)
+                        .name(admin.name())
+                        .email(email)
+                        .username(email)
+                        .password(passwordEncoder.encode(admin.password()))
+                        .roles(new HashSet<>(Set.of(adminRole)))
+                        .build()
+        );
     }
 
     @Override

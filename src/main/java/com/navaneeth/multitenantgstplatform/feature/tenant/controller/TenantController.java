@@ -1,5 +1,7 @@
 package com.navaneeth.multitenantgstplatform.feature.tenant.controller;
 
+import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.navaneeth.multitenantgstplatform.common.response.ApiResponse;
 import com.navaneeth.multitenantgstplatform.feature.tenant.dto.CreateTenantRequest;
 import com.navaneeth.multitenantgstplatform.feature.tenant.dto.TenantResponse;
@@ -15,6 +17,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/tenants")
+@PreAuthorize("hasRole('PLATFORM_ADMIN')")
 public class TenantController {
 
     private final TenantService tenantService;
@@ -37,7 +40,7 @@ public class TenantController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<TenantResponse>> createTenant(
-            @RequestBody CreateTenantRequest request) {
+            @Valid @RequestBody CreateTenantRequest request) {
 
         TenantResponse response = tenantService.createTenant(request);
 

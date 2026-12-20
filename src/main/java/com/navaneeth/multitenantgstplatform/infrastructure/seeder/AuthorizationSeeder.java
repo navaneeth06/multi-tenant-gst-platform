@@ -42,15 +42,13 @@ public class AuthorizationSeeder {
     private void seedModules() {
 
         List<String[]> modules = List.of(
-                new String[]{"Tenant", "tenant"},
                 new String[]{"User", "user"},
-                new String[]{"Authentication", "authentication"},
                 new String[]{"Role & Permission", "role-permission"},
-                new String[]{"Masters", "masters"},
+                new String[]{"GST Registration", "gst-registration"},
+                new String[]{"Branch", "branch"},
                 new String[]{"Customer", "customer"},
                 new String[]{"Product", "product"},
-                new String[]{"Invoice", "invoice"},
-                new String[]{"Reports", "reports"}
+                new String[]{"Invoice", "invoice"}
         );
 
         for (String[] moduleData : modules) {

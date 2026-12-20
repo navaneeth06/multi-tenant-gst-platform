@@ -15,13 +15,12 @@ public class SeederRunner implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
 
+        authorizationSeeder.seed();
+
         if (!args.containsOption("seed")) {
             return;
         }
 
-        if (args.getOptionValues("seed").contains("authorization")) {
-            authorizationSeeder.seed();
-        }
 
         if (args.getOptionValues("seed").contains("states")) {
             stateSeeder.seed();
