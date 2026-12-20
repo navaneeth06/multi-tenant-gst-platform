@@ -1,5 +1,6 @@
 package com.navaneeth.multitenantgstplatform.feature.authentication.dto;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
 @Getter
@@ -9,7 +10,9 @@ import lombok.*;
 @Builder
 
 public class LoginRequest {
-    private String username;
+    @NotBlank
+    private String email;
 
+    @NotBlank
     private String password;
 }

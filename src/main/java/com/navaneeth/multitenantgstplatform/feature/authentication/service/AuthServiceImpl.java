@@ -1,5 +1,6 @@
 package com.navaneeth.multitenantgstplatform.feature.authentication.service;
 
+import org.springframework.transaction.annotation.Transactional;
 import com.navaneeth.multitenantgstplatform.common.exception.InvalidCredentialsException;
 import com.navaneeth.multitenantgstplatform.common.exception.UserInactiveException;
 import com.navaneeth.multitenantgstplatform.feature.authentication.dto.LoginRequest;
@@ -28,24 +29,23 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public LoginResponse login(LoginRequest request) {
 
         User user = userRepository
-                .findByUsername(request.getUsername())
+                .findByEmail(User.normalizeEmail(request.getEmail()))
                 .orElseThrow(() ->
-                        new InvalidCredentialsException("Invalid username or password")
+                        new InvalidCredentialsException("Invalid email or password")
                 );
 
-        if (!user.getActive()) {
-            throw new UserInactiveException("User account is inactive");
-        }
-
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new InvalidCredentialsException("Invalid username or password");
+            throw new InvalidCredentialsException("Invalid email or password");
         }
 
-        // No separate membership lookup needed — the user entity already
-        // carries its own tenant and its own roles directly.
+        if (!user.canAccessPlatform()) {
+            throw new UserInactiveException("This account is inactive");
+        }
+
         String accessToken = jwtService.generateAccessToken(user);
 
         return LoginResponse.builder()

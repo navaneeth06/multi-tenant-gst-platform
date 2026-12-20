@@ -1,5 +1,7 @@
 package com.navaneeth.multitenantgstplatform.feature.authentication.controller;
 
+import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.navaneeth.multitenantgstplatform.common.factory.ApiResponseFactory;
 import com.navaneeth.multitenantgstplatform.common.response.ApiResponse;
 import com.navaneeth.multitenantgstplatform.feature.authentication.dto.CreateUserRequest;
@@ -28,6 +30,7 @@ public class UserController {
         this.apiResponseFactory = apiResponseFactory;
     }
 
+    @PreAuthorize("hasAuthority('user:view')")
     @GetMapping
     public ResponseEntity<ApiResponse<List<UserResponse>>> getAllUsers() {
 
@@ -42,9 +45,10 @@ public class UserController {
         );
     }
 
+    @PreAuthorize("hasAuthority('user:add')")
     @PostMapping
     public ResponseEntity<ApiResponse<UserResponse>> createUser(
-            @RequestBody CreateUserRequest request
+            @Valid @RequestBody CreateUserRequest request
     ) {
 
         UserResponse response =
@@ -60,10 +64,11 @@ public class UserController {
                 );
     }
 
+    @PreAuthorize("hasAuthority('user:edit')")
     @PatchMapping("/{id}")
     public ResponseEntity<ApiResponse<UserResponse>> updateUser(
             @PathVariable UUID id,
-            @RequestBody UpdateUserRequest request
+            @Valid @RequestBody UpdateUserRequest request
     ) {
 
         UserResponse response =
@@ -77,6 +82,7 @@ public class UserController {
         );
     }
 
+    @PreAuthorize("hasAuthority('user:edit')")
     @PatchMapping("/{id}/status")
     public ResponseEntity<ApiResponse<UserResponse>> toggleUserStatus(
             @PathVariable UUID id

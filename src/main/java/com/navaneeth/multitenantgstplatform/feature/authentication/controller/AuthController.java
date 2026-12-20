@@ -1,5 +1,6 @@
 package com.navaneeth.multitenantgstplatform.feature.authentication.controller;
 
+import jakarta.validation.Valid;
 import com.navaneeth.multitenantgstplatform.common.response.ApiResponse;
 import com.navaneeth.multitenantgstplatform.feature.authentication.dto.LoginRequest;
 import com.navaneeth.multitenantgstplatform.feature.authentication.dto.LoginResponse;
@@ -24,7 +25,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<LoginResponse>> login(
-            @RequestBody LoginRequest request
+            @Valid @RequestBody LoginRequest request
     ) {
 
         LoginResponse response =

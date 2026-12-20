@@ -1,5 +1,6 @@
 package com.navaneeth.multitenantgstplatform.feature.authentication.entity;
 
+import java.util.Locale;
 import com.navaneeth.multitenantgstplatform.feature.authorization.entity.Role;
 import com.navaneeth.multitenantgstplatform.feature.authorization.entity.UserBranchAccess;
 import com.navaneeth.multitenantgstplatform.feature.tenant.entity.Tenant;
@@ -64,6 +65,24 @@ public class User {
     )
     @Builder.Default
     private Set<UserBranchAccess> branchAccess = new HashSet<>();
+
+    public boolean isPlatformAdmin() {
+        return tenant == null;
+    }
+
+    public boolean canAccessPlatform() {
+        return active && (tenant == null || tenant.getActive());
+    }
+
+    public static String normalizeEmail(String email) {
+        return email == null ? null : email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    @PrePersist
+    @PreUpdate
+    void normalizeEmail() {
+        email = normalizeEmail(email);
+    }
 
     @CreationTimestamp
     private OffsetDateTime createdAt;

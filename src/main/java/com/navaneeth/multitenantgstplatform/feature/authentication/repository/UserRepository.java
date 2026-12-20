@@ -10,13 +10,23 @@ import java.util.UUID;
 
 public interface UserRepository extends JpaRepository<User, UUID> {
 
-    Optional<User> findByUsername(String username);
 
     Optional<User> findByEmail(String email);
 
-    boolean existsByUsername(String username);
+    boolean existsByTenantIsNull();
 
     boolean existsByEmail(String email);
+
+    @Query("""
+            SELECT u
+            FROM User u
+            LEFT JOIN FETCH u.tenant
+            LEFT JOIN FETCH u.roles r
+            LEFT JOIN FETCH r.permissions p
+            LEFT JOIN FETCH p.module
+            WHERE u.id = :id
+            """)
+    Optional<User> findByIdWithPermissions(UUID id);
 
     Optional<User> findByIdAndTenantId(UUID id, UUID tenantId);
 

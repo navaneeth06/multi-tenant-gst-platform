@@ -59,9 +59,7 @@ public class UserServiceImpl implements UserService {
 
         UUID tenantId = getCurrentTenantId();
 
-        if (userRepository.existsByEmail(request.getEmail())) {
-            throw new AppException("Email already in use", HttpStatus.CONFLICT);
-        }
+        requireEmailAvailable(request.getEmail());
 
         Tenant tenant = tenantRepository.findById(tenantId)
                 .orElseThrow(() -> new AppException("Tenant not found", HttpStatus.NOT_FOUND));
@@ -90,6 +88,11 @@ public class UserServiceImpl implements UserService {
 
         User user = userRepository.findByIdAndTenantId(id, tenantId)
                 .orElseThrow(() -> new AppException("User not found", HttpStatus.NOT_FOUND));
+
+        if (request.getEmail() != null
+                && !User.normalizeEmail(request.getEmail()).equals(user.getEmail())) {
+            requireEmailAvailable(request.getEmail());
+        }
 
         userMapper.updateUser(request, user);
 
@@ -202,10 +205,16 @@ public class UserServiceImpl implements UserService {
 
         Set<Role> roles = new HashSet<>();
         for (UUID roleId : roleIds) {
-            roles.add(roleRepository.findAssignableByIdAndTenantId(roleId, tenantId)
+            roles.add(roleRepository.findByIdAndTenantId(roleId, tenantId)
                     .orElseThrow(() -> new AppException("Role does not belong to this tenant", HttpStatus.NOT_FOUND)));
         }
         return roles;
+    }
+
+    private void requireEmailAvailable(String email) {
+        if (userRepository.existsByEmail(User.normalizeEmail(email))) {
+            throw new AppException("Email already in use", HttpStatus.CONFLICT);
+        }
     }
 
     private UUID getCurrentTenantId() {
