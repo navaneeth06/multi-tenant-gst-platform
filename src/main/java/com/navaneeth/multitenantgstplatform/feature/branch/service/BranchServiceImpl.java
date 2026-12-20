@@ -1,5 +1,8 @@
 package com.navaneeth.multitenantgstplatform.feature.branch.service;
 
+import com.navaneeth.multitenantgstplatform.feature.authorization.repository.UserBranchAccessRepository;
+import com.navaneeth.multitenantgstplatform.feature.authorization.entity.UserBranchAccess;
+import com.navaneeth.multitenantgstplatform.feature.authentication.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import com.navaneeth.multitenantgstplatform.common.exception.AppException;
 import com.navaneeth.multitenantgstplatform.feature.branch.dto.BranchResponse;
@@ -27,6 +30,8 @@ public class BranchServiceImpl implements BranchService {
     private final BranchRepository branchRepository;
     private final TenantRepository tenantRepository;
     private final GSTRegistrationRepository gstRegistrationRepository;
+    private final UserRepository userRepository;
+    private final UserBranchAccessRepository userBranchAccessRepository;
     private final BranchMapper branchMapper;
     private final SecurityContextService securityContextService;
 
@@ -72,6 +77,13 @@ public class BranchServiceImpl implements BranchService {
         branch.setStatus(Branch.BranchStatus.ACTIVE);
 
         Branch savedBranch = branchRepository.save(branch);
+
+        userBranchAccessRepository.save(
+                UserBranchAccess.builder()
+                        .user(userRepository.getReferenceById(securityContextService.getCurrentUserId()))
+                        .branch(savedBranch)
+                        .build()
+        );
 
         return branchMapper.toResponse(savedBranch);
     }

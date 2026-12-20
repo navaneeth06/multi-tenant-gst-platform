@@ -1,5 +1,6 @@
 package com.navaneeth.multitenantgstplatform.feature.invoice.service;
 
+import com.navaneeth.multitenantgstplatform.feature.authorization.service.UserBranchAccessService;
 import org.springframework.http.HttpStatus;
 import com.navaneeth.multitenantgstplatform.common.exception.AppException;
 import com.navaneeth.multitenantgstplatform.feature.authentication.entity.User;
@@ -46,6 +47,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     private final CustomerRepository customerRepository;
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
+    private final UserBranchAccessService userBranchAccessService;
     private final TaxCalculationService taxCalculationService;
     private final InvoiceMapper invoiceMapper;
     private final SecurityContextService securityContextService;
@@ -56,16 +58,17 @@ public class InvoiceServiceImpl implements InvoiceService {
 
         UUID tenantId = getCurrentTenantId();
 
+        Branch branch = branchRepository.findByIdAndTenantId(request.branchId(), tenantId)
+                .orElseThrow(() -> new AppException("Branch not found for this tenant", HttpStatus.NOT_FOUND));
+        requireBranchAccess(branch.getId());
+
         String key = normalizeIdempotencyKey(idempotencyKey);
 
         // Fast path for retries; re-checked below once the counter is locked.
         Optional<Invoice> existing = findByIdempotencyKey(tenantId, key);
         if (existing.isPresent()) {
-            return invoiceMapper.toResponse(existing.get());
+            return toAccessibleResponse(existing.get());
         }
-
-        Branch branch = branchRepository.findByIdAndTenantId(request.branchId(), tenantId)
-                .orElseThrow(() -> new AppException("Branch not found for this tenant", HttpStatus.NOT_FOUND));
 
         Customer customer = customerRepository.findByIdAndTenantId(request.customerId(), tenantId)
                 .orElseThrow(() -> new AppException("Customer not found for this tenant", HttpStatus.NOT_FOUND));
@@ -125,7 +128,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         // before using up a number.
         existing = findByIdempotencyKey(tenantId, key);
         if (existing.isPresent()) {
-            return invoiceMapper.toResponse(existing.get());
+            return toAccessibleResponse(existing.get());
         }
 
         int nextNumber = counter.getLastInvoiceNumber() + 1;
@@ -205,17 +208,33 @@ public class InvoiceServiceImpl implements InvoiceService {
         UUID tenantId = getCurrentTenantId();
         Invoice invoice = invoiceRepository.findByIdAndTenantId(id, tenantId)
                 .orElseThrow(() -> new AppException("Invoice not found", HttpStatus.NOT_FOUND));
-        return invoiceMapper.toResponse(invoice);
+        return toAccessibleResponse(invoice);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<InvoiceResponse> getInvoices(UUID branchId) {
         UUID tenantId = getCurrentTenantId();
+        if (branchId != null) {
+            requireBranchAccess(branchId);
+        }
+
         List<Invoice> invoices = branchId != null
                 ? invoiceRepository.findByTenantIdAndBranchId(tenantId, branchId)
-                : invoiceRepository.findByTenantId(tenantId);
+                : invoiceRepository.findByTenantIdAndAccessibleTo(
+                        tenantId, securityContextService.getCurrentUserId());
         return invoices.stream().map(invoiceMapper::toResponse).toList();
+    }
+
+    private void requireBranchAccess(UUID branchId) {
+        if (!userBranchAccessService.hasAccess(securityContextService.getCurrentUserId(), branchId)) {
+            throw new AppException("You don't have access to this branch", HttpStatus.FORBIDDEN);
+        }
+    }
+
+    private InvoiceResponse toAccessibleResponse(Invoice invoice) {
+        requireBranchAccess(invoice.getBranch().getId());
+        return invoiceMapper.toResponse(invoice);
     }
 
     private UUID getCurrentTenantId() {
