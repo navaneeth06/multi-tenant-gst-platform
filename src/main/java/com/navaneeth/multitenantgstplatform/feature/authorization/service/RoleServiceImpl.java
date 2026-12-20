@@ -43,9 +43,6 @@ public class RoleServiceImpl implements RoleService {
 
         UUID tenantId =
                 securityContextService.getCurrentTenantId();
-        if (tenantId == null) {
-            tenantId = request.tenantId();
-        }
         if (roleRepository.existsByTenantIdAndSlug(
                 tenantId,
                 request.slug()

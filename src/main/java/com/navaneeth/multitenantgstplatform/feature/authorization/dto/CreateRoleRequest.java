@@ -3,7 +3,6 @@ package com.navaneeth.multitenantgstplatform.feature.authorization.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-import java.util.UUID;
 
 public record CreateRoleRequest(
 
@@ -25,8 +24,6 @@ public record CreateRoleRequest(
                 max = 500,
                 message = "Description must not exceed 500 characters"
         )
-        String description,
-
-        UUID tenantId
+        String description
 ) {
 }

@@ -1,5 +1,6 @@
 package com.navaneeth.multitenantgstplatform.feature.authorization.service;
 
+import com.navaneeth.multitenantgstplatform.infrastructure.security.SecurityContextService;
 import com.navaneeth.multitenantgstplatform.common.exception.AppException;
 import com.navaneeth.multitenantgstplatform.feature.authorization.dto.RolePermissionRequest;
 import com.navaneeth.multitenantgstplatform.feature.authorization.dto.RolePermissionResponse;
@@ -24,12 +25,13 @@ public class RolePermissionServiceImpl implements RolePermissionService {
 
     private final RoleRepository roleRepository;
     private final PermissionRepository permissionRepository;
+    private final SecurityContextService securityContextService;
 
     @Override
     @Transactional(readOnly = true)
     public RolePermissionResponse getPermissions(UUID roleId) {
 
-        Role role = roleRepository.findById(roleId)
+        Role role = roleRepository.findByIdAndTenantId(roleId, securityContextService.getCurrentTenantId())
                 .orElseThrow(() ->
                         new AppException(
                                 "Role not found: " + roleId,
@@ -63,7 +65,7 @@ public class RolePermissionServiceImpl implements RolePermissionService {
             RolePermissionRequest request
     ) {
 
-        Role role = roleRepository.findById(roleId)
+        Role role = roleRepository.findByIdAndTenantId(roleId, securityContextService.getCurrentTenantId())
                 .orElseThrow(() ->
                         new AppException(
                                 "Role not found: " + roleId,
