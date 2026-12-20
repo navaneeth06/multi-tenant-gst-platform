@@ -6,4 +6,8 @@ import com.navaneeth.multitenantgstplatform.feature.authentication.dto.LoginResp
 public interface AuthService {
 
     LoginResponse login(LoginRequest request);
+
+    LoginResponse refresh(String refreshToken);
+
+    void logout(String refreshToken);
 }

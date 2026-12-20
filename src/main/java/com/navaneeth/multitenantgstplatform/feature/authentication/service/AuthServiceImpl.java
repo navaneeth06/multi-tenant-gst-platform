@@ -17,19 +17,22 @@ public class AuthServiceImpl implements AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final RefreshTokenService refreshTokenService;
 
     public AuthServiceImpl(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
-            JwtService jwtService
+            JwtService jwtService,
+            RefreshTokenService refreshTokenService
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.refreshTokenService = refreshTokenService;
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public LoginResponse login(LoginRequest request) {
 
         User user = userRepository
@@ -46,10 +49,25 @@ public class AuthServiceImpl implements AuthService {
             throw new UserInactiveException("This account is inactive");
         }
 
-        String accessToken = jwtService.generateAccessToken(user);
+        return createResponse(user);
+    }
+
+    @Override
+    @Transactional
+    public LoginResponse refresh(String refreshToken) {
+        return createResponse(refreshTokenService.consume(refreshToken));
+    }
+
+    @Override
+    public void logout(String refreshToken) {
+        refreshTokenService.revoke(refreshToken);
+    }
+
+    private LoginResponse createResponse(User user) {
 
         return LoginResponse.builder()
-                .accessToken(accessToken)
+                .accessToken(jwtService.generateAccessToken(user))
+                .refreshToken(refreshTokenService.issue(user))
                 .tokenType("Bearer")
                 .expiresIn(jwtService.getAccessTokenExpiration() / 1000)
                 .user(
