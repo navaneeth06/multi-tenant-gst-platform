@@ -1,5 +1,7 @@
 package com.navaneeth.multitenantgstplatform.feature.branch.service;
 
+import org.springframework.http.HttpStatus;
+import com.navaneeth.multitenantgstplatform.common.exception.AppException;
 import com.navaneeth.multitenantgstplatform.feature.branch.dto.BranchResponse;
 import com.navaneeth.multitenantgstplatform.feature.branch.dto.CreateBranchRequest;
 import com.navaneeth.multitenantgstplatform.feature.branch.dto.UpdateBranchRequest;
@@ -38,15 +40,15 @@ public class BranchServiceImpl implements BranchService {
                 tenantId,
                 request.name()
         )) {
-            throw new IllegalArgumentException(
-                    "Branch with this name already exists"
+            throw new AppException(
+                    "Branch with this name already exists", HttpStatus.CONFLICT
             );
         }
 
         Tenant tenant = tenantRepository.findById(tenantId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "Tenant not found"
+                        new AppException(
+                                "Tenant not found", HttpStatus.NOT_FOUND
                         )
                 );
 
@@ -56,8 +58,8 @@ public class BranchServiceImpl implements BranchService {
         GSTRegistration gstRegistration = gstRegistrationRepository
                 .findByIdAndTenantId(request.gstRegistrationId(), tenantId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "GST registration not found for this tenant"
+                        new AppException(
+                                "GST registration not found for this tenant", HttpStatus.NOT_FOUND
                         )
                 );
 
@@ -97,8 +99,8 @@ public class BranchServiceImpl implements BranchService {
         Branch branch = branchRepository
                 .findByIdAndTenantId(id, tenantId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "Branch not found"
+                        new AppException(
+                                "Branch not found", HttpStatus.NOT_FOUND
                         )
                 );
 
@@ -118,8 +120,8 @@ public class BranchServiceImpl implements BranchService {
         Branch branch = branchRepository
                 .findByIdAndTenantId(id, tenantId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "Branch not found"
+                        new AppException(
+                                "Branch not found", HttpStatus.NOT_FOUND
                         )
                 );
 
@@ -130,8 +132,8 @@ public class BranchServiceImpl implements BranchService {
                     tenantId,
                     request.name()
             )) {
-                throw new IllegalArgumentException(
-                        "Branch with this name already exists"
+                throw new AppException(
+                        "Branch with this name already exists", HttpStatus.CONFLICT
                 );
             }
         }
@@ -160,8 +162,8 @@ public class BranchServiceImpl implements BranchService {
         Branch branch = branchRepository
                 .findByIdAndTenantId(id, tenantId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "Branch not found"
+                        new AppException(
+                                "Branch not found", HttpStatus.NOT_FOUND
                         )
                 );
 
@@ -176,8 +178,8 @@ public class BranchServiceImpl implements BranchService {
         UUID tenantId = securityContextService.getCurrentTenantId();
 
         if (tenantId == null) {
-            throw new IllegalStateException(
-                    "No authenticated tenant context"
+            throw new AppException(
+                    "No authenticated tenant context", HttpStatus.FORBIDDEN
             );
         }
 

@@ -1,5 +1,7 @@
 package com.navaneeth.multitenantgstplatform.feature.tenant.service;
 
+import org.springframework.http.HttpStatus;
+import com.navaneeth.multitenantgstplatform.common.exception.AppException;
 import com.navaneeth.multitenantgstplatform.feature.tenant.dto.CreateTenantRequest;
 import com.navaneeth.multitenantgstplatform.feature.tenant.dto.TenantResponse;
 import com.navaneeth.multitenantgstplatform.feature.tenant.dto.UpdateTenantRequest;
@@ -62,7 +64,7 @@ public class TenantServiceImpl implements TenantService {
     @Override
     public TenantResponse updateTenant(UUID id, UpdateTenantRequest request) {
         Tenant tenant = tenantRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Tenant not found"));
+                .orElseThrow(() -> new AppException("Tenant not found", HttpStatus.NOT_FOUND));
 
         tenantMapper.updateTenant(request, tenant);
 
@@ -77,7 +79,7 @@ public class TenantServiceImpl implements TenantService {
     public TenantResponse toggleTenantStatus(UUID id) {
 
         Tenant tenant = tenantRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Tenant not found"));
+                .orElseThrow(() -> new AppException("Tenant not found", HttpStatus.NOT_FOUND));
 
         tenant.setActive(!tenant.getActive());
 

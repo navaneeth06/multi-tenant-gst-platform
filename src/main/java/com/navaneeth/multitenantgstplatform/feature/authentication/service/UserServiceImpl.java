@@ -1,5 +1,7 @@
 package com.navaneeth.multitenantgstplatform.feature.authentication.service;
 
+import org.springframework.http.HttpStatus;
+import com.navaneeth.multitenantgstplatform.common.exception.AppException;
 import com.navaneeth.multitenantgstplatform.feature.authentication.dto.CreateUserRequest;
 import com.navaneeth.multitenantgstplatform.feature.authentication.dto.UpdateUserRequest;
 import com.navaneeth.multitenantgstplatform.feature.authentication.dto.UserResponse;
@@ -58,11 +60,11 @@ public class UserServiceImpl implements UserService {
         UUID tenantId = getCurrentTenantId();
 
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("Email already in use");
+            throw new AppException("Email already in use", HttpStatus.CONFLICT);
         }
 
         Tenant tenant = tenantRepository.findById(tenantId)
-                .orElseThrow(() -> new IllegalArgumentException("Tenant not found"));
+                .orElseThrow(() -> new AppException("Tenant not found", HttpStatus.NOT_FOUND));
 
         User user = userMapper.toEntity(request);
         user.setTenant(tenant);
@@ -87,7 +89,7 @@ public class UserServiceImpl implements UserService {
         UUID tenantId = getCurrentTenantId();
 
         User user = userRepository.findByIdAndTenantId(id, tenantId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new AppException("User not found", HttpStatus.NOT_FOUND));
 
         userMapper.updateUser(request, user);
 
@@ -142,7 +144,7 @@ public class UserServiceImpl implements UserService {
         UUID tenantId = getCurrentTenantId();
 
         User user = userRepository.findByIdAndTenantId(id, tenantId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new AppException("User not found", HttpStatus.NOT_FOUND));
 
         user.setActive(!user.getActive());
 
@@ -156,7 +158,7 @@ public class UserServiceImpl implements UserService {
         UUID tenantId = getCurrentTenantId();
 
         User user = userRepository.findByIdAndTenantId(userId, tenantId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new AppException("User not found", HttpStatus.NOT_FOUND));
 
         grantBranchAccessInternal(user, tenantId, branchId);
     }
@@ -168,7 +170,7 @@ public class UserServiceImpl implements UserService {
         UUID tenantId = getCurrentTenantId();
 
         userRepository.findByIdAndTenantId(userId, tenantId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new AppException("User not found", HttpStatus.NOT_FOUND));
 
         userBranchAccessRepository.deleteByUser_IdAndBranch_Id(userId, branchId);
     }
@@ -176,7 +178,7 @@ public class UserServiceImpl implements UserService {
     private void grantBranchAccessInternal(User user, UUID tenantId, UUID branchId) {
 
         Branch branch = branchRepository.findByIdAndTenantId(branchId, tenantId)
-                .orElseThrow(() -> new IllegalArgumentException("Branch not found for this tenant"));
+                .orElseThrow(() -> new AppException("Branch not found for this tenant", HttpStatus.NOT_FOUND));
 
         boolean alreadyGranted = user.getBranchAccess().stream()
                 .anyMatch(access -> access.getBranch().getId().equals(branchId));
@@ -195,13 +197,13 @@ public class UserServiceImpl implements UserService {
     private Set<Role> resolveRoles(UUID tenantId, List<UUID> roleIds) {
 
         if (roleIds == null || roleIds.isEmpty()) {
-            throw new IllegalArgumentException("At least one role must be assigned");
+            throw new AppException("At least one role must be assigned", HttpStatus.BAD_REQUEST);
         }
 
         Set<Role> roles = new HashSet<>();
         for (UUID roleId : roleIds) {
             roles.add(roleRepository.findAssignableByIdAndTenantId(roleId, tenantId)
-                    .orElseThrow(() -> new IllegalArgumentException("Role does not belong to this tenant")));
+                    .orElseThrow(() -> new AppException("Role does not belong to this tenant", HttpStatus.NOT_FOUND)));
         }
         return roles;
     }
@@ -209,7 +211,7 @@ public class UserServiceImpl implements UserService {
     private UUID getCurrentTenantId() {
         UUID tenantId = securityContextService.getCurrentTenantId();
         if (tenantId == null) {
-            throw new IllegalStateException("No authenticated tenant context");
+            throw new AppException("No authenticated tenant context", HttpStatus.FORBIDDEN);
         }
         return tenantId;
     }

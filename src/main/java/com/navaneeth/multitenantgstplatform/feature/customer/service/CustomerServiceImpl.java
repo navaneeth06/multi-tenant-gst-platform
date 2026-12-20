@@ -1,5 +1,7 @@
 package com.navaneeth.multitenantgstplatform.feature.customer.service;
 
+import org.springframework.http.HttpStatus;
+import com.navaneeth.multitenantgstplatform.common.exception.AppException;
 import com.navaneeth.multitenantgstplatform.feature.customer.dto.CreateCustomerRequest;
 import com.navaneeth.multitenantgstplatform.feature.customer.dto.CustomerResponse;
 import com.navaneeth.multitenantgstplatform.feature.customer.dto.UpdateCustomerRequest;
@@ -37,10 +39,10 @@ public class CustomerServiceImpl implements CustomerService {
         UUID tenantId = getCurrentTenantId();
 
         Tenant tenant = tenantRepository.findById(tenantId)
-                .orElseThrow(() -> new IllegalArgumentException("Tenant not found"));
+                .orElseThrow(() -> new AppException("Tenant not found", HttpStatus.NOT_FOUND));
 
         State state = stateRepository.findById(request.stateId())
-                .orElseThrow(() -> new IllegalArgumentException("State not found"));
+                .orElseThrow(() -> new AppException("State not found", HttpStatus.NOT_FOUND));
 
         Customer customer = customerMapper.toEntity(request);
         customer.setTenant(tenant);
@@ -73,7 +75,7 @@ public class CustomerServiceImpl implements CustomerService {
         UUID tenantId = getCurrentTenantId();
 
         Customer customer = customerRepository.findByIdAndTenantId(id, tenantId)
-                .orElseThrow(() -> new IllegalArgumentException("Customer not found"));
+                .orElseThrow(() -> new AppException("Customer not found", HttpStatus.NOT_FOUND));
 
         return customerMapper.toResponse(customer);
     }
@@ -85,13 +87,13 @@ public class CustomerServiceImpl implements CustomerService {
         UUID tenantId = getCurrentTenantId();
 
         Customer customer = customerRepository.findByIdAndTenantId(id, tenantId)
-                .orElseThrow(() -> new IllegalArgumentException("Customer not found"));
+                .orElseThrow(() -> new AppException("Customer not found", HttpStatus.NOT_FOUND));
 
         customerMapper.updateCustomer(request, customer);
 
         if (request.stateId() != null) {
             State state = stateRepository.findById(request.stateId())
-                    .orElseThrow(() -> new IllegalArgumentException("State not found"));
+                    .orElseThrow(() -> new AppException("State not found", HttpStatus.NOT_FOUND));
             customer.setState(state);
         }
 
@@ -107,14 +109,14 @@ public class CustomerServiceImpl implements CustomerService {
         UUID tenantId = getCurrentTenantId();
 
         Customer customer = customerRepository.findByIdAndTenantId(id, tenantId)
-                .orElseThrow(() -> new IllegalArgumentException("Customer not found"));
+                .orElseThrow(() -> new AppException("Customer not found", HttpStatus.NOT_FOUND));
 
         try {
             customerRepository.delete(customer);
             customerRepository.flush();
         } catch (DataIntegrityViolationException e) {
-            throw new IllegalStateException(
-                    "Cannot delete this customer — they have existing invoices on record"
+            throw new AppException(
+                    "Cannot delete this customer — they have existing invoices on record", HttpStatus.CONFLICT
             );
         }
     }
@@ -122,7 +124,7 @@ public class CustomerServiceImpl implements CustomerService {
     private UUID getCurrentTenantId() {
         UUID tenantId = securityContextService.getCurrentTenantId();
         if (tenantId == null) {
-            throw new IllegalStateException("No authenticated tenant context");
+            throw new AppException("No authenticated tenant context", HttpStatus.FORBIDDEN);
         }
         return tenantId;
     }

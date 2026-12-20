@@ -1,5 +1,7 @@
 package com.navaneeth.multitenantgstplatform.feature.product.service;
 
+import org.springframework.http.HttpStatus;
+import com.navaneeth.multitenantgstplatform.common.exception.AppException;
 import com.navaneeth.multitenantgstplatform.feature.master.entity.GSTRate;
 import com.navaneeth.multitenantgstplatform.feature.master.entity.HsnCode;
 import com.navaneeth.multitenantgstplatform.feature.master.entity.Unit;
@@ -43,11 +45,11 @@ public class ProductServiceImpl implements ProductService {
         UUID tenantId = getCurrentTenantId();
 
         if (productRepository.existsByTenantIdAndSku(tenantId, request.sku())) {
-            throw new IllegalArgumentException("A product with this SKU already exists");
+            throw new AppException("A product with this SKU already exists", HttpStatus.CONFLICT);
         }
 
         Tenant tenant = tenantRepository.findById(tenantId)
-                .orElseThrow(() -> new IllegalArgumentException("Tenant not found"));
+                .orElseThrow(() -> new AppException("Tenant not found", HttpStatus.NOT_FOUND));
 
         Product product = productMapper.toEntity(request);
         product.setTenant(tenant);
@@ -88,7 +90,7 @@ public class ProductServiceImpl implements ProductService {
         UUID tenantId = getCurrentTenantId();
 
         Product product = productRepository.findByIdAndTenantId(id, tenantId)
-                .orElseThrow(() -> new IllegalArgumentException("Product not found"));
+                .orElseThrow(() -> new AppException("Product not found", HttpStatus.NOT_FOUND));
 
         return productMapper.toResponse(product);
     }
@@ -100,13 +102,13 @@ public class ProductServiceImpl implements ProductService {
         UUID tenantId = getCurrentTenantId();
 
         Product product = productRepository.findByIdAndTenantId(id, tenantId)
-                .orElseThrow(() -> new IllegalArgumentException("Product not found"));
+                .orElseThrow(() -> new AppException("Product not found", HttpStatus.NOT_FOUND));
 
         if (request.sku() != null &&
                 !request.sku().equals(product.getSku()) &&
                 productRepository.existsByTenantIdAndSkuAndIdNot(tenantId, request.sku(), id)) {
 
-            throw new IllegalArgumentException("A product with this SKU already exists");
+            throw new AppException("A product with this SKU already exists", HttpStatus.CONFLICT);
         }
 
         productMapper.updateProduct(request, product);
@@ -133,37 +135,37 @@ public class ProductServiceImpl implements ProductService {
         UUID tenantId = getCurrentTenantId();
 
         Product product = productRepository.findByIdAndTenantId(id, tenantId)
-                .orElseThrow(() -> new IllegalArgumentException("Product not found"));
+                .orElseThrow(() -> new AppException("Product not found", HttpStatus.NOT_FOUND));
 
         try {
             productRepository.delete(product);
             productRepository.flush();
         } catch (DataIntegrityViolationException e) {
-            throw new IllegalStateException(
-                    "Cannot delete this product — it is referenced by one or more invoices"
+            throw new AppException(
+                    "Cannot delete this product — it is referenced by one or more invoices", HttpStatus.CONFLICT
             );
         }
     }
 
     private HsnCode resolveHsnCode(UUID id) {
         return hsnCodeRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("HSN code not found"));
+                .orElseThrow(() -> new AppException("HSN code not found", HttpStatus.NOT_FOUND));
     }
 
     private GSTRate resolveGstRate(UUID id) {
         return gstRateRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("GST rate not found"));
+                .orElseThrow(() -> new AppException("GST rate not found", HttpStatus.NOT_FOUND));
     }
 
     private Unit resolveUnit(UUID id) {
         return unitRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Unit not found"));
+                .orElseThrow(() -> new AppException("Unit not found", HttpStatus.NOT_FOUND));
     }
 
     private UUID getCurrentTenantId() {
         UUID tenantId = securityContextService.getCurrentTenantId();
         if (tenantId == null) {
-            throw new IllegalStateException("No authenticated tenant context");
+            throw new AppException("No authenticated tenant context", HttpStatus.FORBIDDEN);
         }
         return tenantId;
     }

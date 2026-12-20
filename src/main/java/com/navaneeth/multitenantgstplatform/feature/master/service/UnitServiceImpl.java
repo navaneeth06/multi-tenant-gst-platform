@@ -1,5 +1,7 @@
 package com.navaneeth.multitenantgstplatform.feature.master.service;
 
+import org.springframework.http.HttpStatus;
+import com.navaneeth.multitenantgstplatform.common.exception.AppException;
 import com.navaneeth.multitenantgstplatform.feature.master.dto.CreateUnitRequest;
 import com.navaneeth.multitenantgstplatform.feature.master.dto.UnitResponse;
 import com.navaneeth.multitenantgstplatform.feature.master.dto.UpdateUnitRequest;
@@ -26,7 +28,7 @@ public class UnitServiceImpl implements UnitService {
     public UnitResponse createUnit(CreateUnitRequest request) {
 
         if (unitRepository.existsByName(request.name())) {
-            throw new IllegalArgumentException("Unit already exists");
+            throw new AppException("Unit already exists", HttpStatus.CONFLICT);
         }
 
         Unit unit = unitMapper.toEntity(request);
@@ -52,7 +54,7 @@ public class UnitServiceImpl implements UnitService {
 
         Unit unit = unitRepository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Unit not found")
+                        new AppException("Unit not found", HttpStatus.NOT_FOUND)
                 );
 
         return unitMapper.toResponse(unit);
@@ -64,14 +66,14 @@ public class UnitServiceImpl implements UnitService {
 
         Unit unit = unitRepository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Unit not found")
+                        new AppException("Unit not found", HttpStatus.NOT_FOUND)
                 );
 
         if (request.name() != null &&
                 !request.name().equals(unit.getName()) &&
                 unitRepository.existsByNameAndIdNot(request.name(), id)) {
 
-            throw new IllegalArgumentException("Unit already exists");
+            throw new AppException("Unit already exists", HttpStatus.CONFLICT);
         }
 
         unitMapper.updateUnit(request, unit);
@@ -87,15 +89,15 @@ public class UnitServiceImpl implements UnitService {
 
         Unit unit = unitRepository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Unit not found")
+                        new AppException("Unit not found", HttpStatus.NOT_FOUND)
                 );
 
         try {
             unitRepository.delete(unit);
             unitRepository.flush();
         } catch (DataIntegrityViolationException e) {
-            throw new IllegalStateException(
-                    "Cannot delete this unit — it is still referenced by one or more products"
+            throw new AppException(
+                    "Cannot delete this unit — it is still referenced by one or more products", HttpStatus.CONFLICT
             );
         }
     }

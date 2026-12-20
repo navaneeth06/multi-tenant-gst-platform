@@ -1,5 +1,7 @@
 package com.navaneeth.multitenantgstplatform.feature.master.service;
 
+import org.springframework.http.HttpStatus;
+import com.navaneeth.multitenantgstplatform.common.exception.AppException;
 import com.navaneeth.multitenantgstplatform.feature.master.dto.CreateGSTRateRequest;
 import com.navaneeth.multitenantgstplatform.feature.master.dto.GSTRateResponse;
 import com.navaneeth.multitenantgstplatform.feature.master.dto.UpdateGSTRateRequest;
@@ -25,8 +27,8 @@ public class GSTRateServiceImpl implements GSTRateService {
     public GSTRateResponse createRate(CreateGSTRateRequest request) {
 
         if (gstRateRepository.existsByRatePercent(request.ratePercent())) {
-            throw new IllegalArgumentException(
-                    "A GST rate with this percentage already exists"
+            throw new AppException(
+                    "A GST rate with this percentage already exists", HttpStatus.CONFLICT
             );
         }
 
@@ -64,7 +66,7 @@ public class GSTRateServiceImpl implements GSTRateService {
 
         GSTRate gstRate = gstRateRepository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("GST rate not found")
+                        new AppException("GST rate not found", HttpStatus.NOT_FOUND)
                 );
 
         return gstRateMapper.toResponse(gstRate);
@@ -76,15 +78,15 @@ public class GSTRateServiceImpl implements GSTRateService {
 
         GSTRate gstRate = gstRateRepository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("GST rate not found")
+                        new AppException("GST rate not found", HttpStatus.NOT_FOUND)
                 );
 
         if (request.ratePercent() != null &&
                 !request.ratePercent().equals(gstRate.getRatePercent()) &&
                 gstRateRepository.existsByRatePercentAndIdNot(request.ratePercent(), id)) {
 
-            throw new IllegalArgumentException(
-                    "A GST rate with this percentage already exists"
+            throw new AppException(
+                    "A GST rate with this percentage already exists", HttpStatus.CONFLICT
             );
         }
 
@@ -101,7 +103,7 @@ public class GSTRateServiceImpl implements GSTRateService {
 
         GSTRate gstRate = gstRateRepository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("GST rate not found")
+                        new AppException("GST rate not found", HttpStatus.NOT_FOUND)
                 );
 
         gstRate.setActive(false);

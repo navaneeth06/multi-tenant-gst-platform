@@ -1,5 +1,7 @@
 package com.navaneeth.multitenantgstplatform.feature.master.service;
 
+import org.springframework.http.HttpStatus;
+import com.navaneeth.multitenantgstplatform.common.exception.AppException;
 import com.navaneeth.multitenantgstplatform.feature.master.dto.CreateHsnCodeRequest;
 import com.navaneeth.multitenantgstplatform.feature.master.dto.HsnCodeResponse;
 import com.navaneeth.multitenantgstplatform.feature.master.dto.UpdateHsnCodeRequest;
@@ -29,8 +31,8 @@ public class HsnCodeServiceImpl implements HsnCodeService {
     public HsnCodeResponse createHsnCode(CreateHsnCodeRequest request) {
 
         if (hsnCodeRepository.existsByCode(request.code())) {
-            throw new IllegalArgumentException(
-                    "HSN code already exists"
+            throw new AppException(
+                    "HSN code already exists", HttpStatus.CONFLICT
             );
         }
 
@@ -61,7 +63,7 @@ public class HsnCodeServiceImpl implements HsnCodeService {
 
         HsnCode hsnCode = hsnCodeRepository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("HSN code not found")
+                        new AppException("HSN code not found", HttpStatus.NOT_FOUND)
                 );
 
         return hsnCodeMapper.toResponse(hsnCode);
@@ -73,14 +75,14 @@ public class HsnCodeServiceImpl implements HsnCodeService {
 
         HsnCode hsnCode = hsnCodeRepository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("HSN code not found")
+                        new AppException("HSN code not found", HttpStatus.NOT_FOUND)
                 );
 
         if (request.code() != null &&
                 !request.code().equals(hsnCode.getCode()) &&
                 hsnCodeRepository.existsByCodeAndIdNot(request.code(), id)) {
 
-            throw new IllegalArgumentException("HSN code already exists");
+            throw new AppException("HSN code already exists", HttpStatus.CONFLICT);
         }
 
         hsnCodeMapper.updateHsnCode(request, hsnCode);
@@ -100,15 +102,15 @@ public class HsnCodeServiceImpl implements HsnCodeService {
 
         HsnCode hsnCode = hsnCodeRepository.findById(id)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("HSN code not found")
+                        new AppException("HSN code not found", HttpStatus.NOT_FOUND)
                 );
 
         try {
             hsnCodeRepository.delete(hsnCode);
             hsnCodeRepository.flush(); // force the DELETE now, so an FK violation surfaces here, not later
         } catch (DataIntegrityViolationException e) {
-            throw new IllegalStateException(
-                    "Cannot delete this HSN code — it is still referenced by one or more products"
+            throw new AppException(
+                    "Cannot delete this HSN code — it is still referenced by one or more products", HttpStatus.CONFLICT
             );
         }
     }
@@ -116,7 +118,7 @@ public class HsnCodeServiceImpl implements HsnCodeService {
     private GSTRate resolveGstRate(UUID gstRateId) {
         return gstRateRepository.findById(gstRateId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("GST rate not found")
+                        new AppException("GST rate not found", HttpStatus.NOT_FOUND)
                 );
     }
 }
