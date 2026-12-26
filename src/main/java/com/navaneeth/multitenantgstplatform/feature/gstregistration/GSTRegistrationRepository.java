@@ -1,6 +1,5 @@
-package com.navaneeth.multitenantgstplatform.feature.gstregistration.repository;
+package com.navaneeth.multitenantgstplatform.feature.gstregistration;
 
-import com.navaneeth.multitenantgstplatform.feature.gstregistration.entity.GSTRegistration;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

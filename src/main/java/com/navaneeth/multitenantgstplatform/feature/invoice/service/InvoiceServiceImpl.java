@@ -11,7 +11,7 @@ import com.navaneeth.multitenantgstplatform.feature.customer.Customer;
 import com.navaneeth.multitenantgstplatform.feature.customer.CustomerRepository;
 import com.navaneeth.multitenantgstplatform.feature.einvoice.entity.OutboxEvent;
 import com.navaneeth.multitenantgstplatform.feature.einvoice.repository.OutboxEventRepository;
-import com.navaneeth.multitenantgstplatform.feature.gstregistration.entity.GSTRegistration;
+import com.navaneeth.multitenantgstplatform.feature.gstregistration.GSTRegistration;
 import com.navaneeth.multitenantgstplatform.feature.invoice.dto.CreateInvoiceRequest;
 import com.navaneeth.multitenantgstplatform.feature.invoice.dto.InvoiceResponse;
 import com.navaneeth.multitenantgstplatform.feature.invoice.entity.GstInvoiceCounter;

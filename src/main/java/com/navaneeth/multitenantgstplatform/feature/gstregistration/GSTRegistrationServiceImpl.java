@@ -1,11 +1,8 @@
-package com.navaneeth.multitenantgstplatform.feature.gstregistration.service;
+package com.navaneeth.multitenantgstplatform.feature.gstregistration;
 
 import com.navaneeth.multitenantgstplatform.common.exception.AppException;
 import com.navaneeth.multitenantgstplatform.feature.gstregistration.dto.CreateGSTRegistrationRequest;
 import com.navaneeth.multitenantgstplatform.feature.gstregistration.dto.GSTRegistrationResponse;
-import com.navaneeth.multitenantgstplatform.feature.gstregistration.entity.GSTRegistration;
-import com.navaneeth.multitenantgstplatform.feature.gstregistration.mapper.GSTRegistrationMapper;
-import com.navaneeth.multitenantgstplatform.feature.gstregistration.repository.GSTRegistrationRepository;
 import com.navaneeth.multitenantgstplatform.feature.master.entity.State;
 import com.navaneeth.multitenantgstplatform.feature.master.repository.StateRepository;
 import com.navaneeth.multitenantgstplatform.feature.tenant.Tenant;

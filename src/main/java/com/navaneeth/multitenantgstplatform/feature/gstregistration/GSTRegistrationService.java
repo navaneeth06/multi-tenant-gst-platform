@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.gstregistration.service;
+package com.navaneeth.multitenantgstplatform.feature.gstregistration;
 
 import com.navaneeth.multitenantgstplatform.feature.gstregistration.dto.CreateGSTRegistrationRequest;
 import com.navaneeth.multitenantgstplatform.feature.gstregistration.dto.GSTRegistrationResponse;

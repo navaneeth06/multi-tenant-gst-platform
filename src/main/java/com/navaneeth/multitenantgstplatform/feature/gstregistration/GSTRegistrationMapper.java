@@ -1,8 +1,7 @@
-package com.navaneeth.multitenantgstplatform.feature.gstregistration.mapper;
+package com.navaneeth.multitenantgstplatform.feature.gstregistration;
 
 import com.navaneeth.multitenantgstplatform.feature.gstregistration.dto.CreateGSTRegistrationRequest;
 import com.navaneeth.multitenantgstplatform.feature.gstregistration.dto.GSTRegistrationResponse;
-import com.navaneeth.multitenantgstplatform.feature.gstregistration.entity.GSTRegistration;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

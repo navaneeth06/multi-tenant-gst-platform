@@ -1,11 +1,10 @@
-package com.navaneeth.multitenantgstplatform.feature.gstregistration.controller;
+package com.navaneeth.multitenantgstplatform.feature.gstregistration;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.navaneeth.multitenantgstplatform.common.factory.ApiResponseFactory;
 import com.navaneeth.multitenantgstplatform.common.response.ApiResponse;
 import com.navaneeth.multitenantgstplatform.feature.gstregistration.dto.CreateGSTRegistrationRequest;
 import com.navaneeth.multitenantgstplatform.feature.gstregistration.dto.GSTRegistrationResponse;
-import com.navaneeth.multitenantgstplatform.feature.gstregistration.service.GSTRegistrationService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
