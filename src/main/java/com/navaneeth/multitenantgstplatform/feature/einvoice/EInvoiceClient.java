@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.einvoice.client;
+package com.navaneeth.multitenantgstplatform.feature.einvoice;
 
 import com.navaneeth.multitenantgstplatform.feature.invoice.Invoice;
 

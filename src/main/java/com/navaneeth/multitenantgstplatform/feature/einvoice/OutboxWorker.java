@@ -1,8 +1,5 @@
-package com.navaneeth.multitenantgstplatform.feature.einvoice.service;
+package com.navaneeth.multitenantgstplatform.feature.einvoice;
 
-import com.navaneeth.multitenantgstplatform.feature.einvoice.client.EInvoiceClient;
-import com.navaneeth.multitenantgstplatform.feature.einvoice.entity.OutboxEvent;
-import com.navaneeth.multitenantgstplatform.feature.einvoice.repository.OutboxEventRepository;
 import com.navaneeth.multitenantgstplatform.feature.invoice.Invoice;
 import com.navaneeth.multitenantgstplatform.feature.invoice.InvoiceRepository;
 import lombok.RequiredArgsConstructor;
