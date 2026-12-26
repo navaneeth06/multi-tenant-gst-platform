@@ -1,9 +1,7 @@
-package com.navaneeth.multitenantgstplatform.feature.authentication.service;
+package com.navaneeth.multitenantgstplatform.feature.authentication;
 
 import com.navaneeth.multitenantgstplatform.common.exception.AppException;
-import com.navaneeth.multitenantgstplatform.feature.authentication.entity.RefreshToken;
 import com.navaneeth.multitenantgstplatform.feature.user.User;
-import com.navaneeth.multitenantgstplatform.feature.authentication.repository.RefreshTokenRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;

@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.authentication.config;
+package com.navaneeth.multitenantgstplatform.feature.authentication;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

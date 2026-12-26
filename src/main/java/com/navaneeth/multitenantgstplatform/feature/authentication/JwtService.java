@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.authentication.service;
+package com.navaneeth.multitenantgstplatform.feature.authentication;
 
 import com.navaneeth.multitenantgstplatform.feature.authentication.dto.JwtTokenData;
 import com.navaneeth.multitenantgstplatform.feature.user.User;

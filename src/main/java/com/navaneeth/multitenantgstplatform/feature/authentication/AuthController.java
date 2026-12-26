@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.authentication.controller;
+package com.navaneeth.multitenantgstplatform.feature.authentication;
 
 import jakarta.validation.Valid;
 import com.navaneeth.multitenantgstplatform.common.factory.ApiResponseFactory;
@@ -6,7 +6,6 @@ import com.navaneeth.multitenantgstplatform.common.response.ApiResponse;
 import com.navaneeth.multitenantgstplatform.feature.authentication.dto.LoginRequest;
 import com.navaneeth.multitenantgstplatform.feature.authentication.dto.LoginResponse;
 import com.navaneeth.multitenantgstplatform.feature.authentication.dto.RefreshTokenRequest;
-import com.navaneeth.multitenantgstplatform.feature.authentication.service.AuthService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;

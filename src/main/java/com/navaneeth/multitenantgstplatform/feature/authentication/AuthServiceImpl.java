@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.authentication.service;
+package com.navaneeth.multitenantgstplatform.feature.authentication;
 
 import org.springframework.transaction.annotation.Transactional;
 import com.navaneeth.multitenantgstplatform.common.exception.InvalidCredentialsException;

@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.authentication.entity;
+package com.navaneeth.multitenantgstplatform.feature.authentication;
 
 import com.navaneeth.multitenantgstplatform.feature.user.User;
 import jakarta.persistence.*;

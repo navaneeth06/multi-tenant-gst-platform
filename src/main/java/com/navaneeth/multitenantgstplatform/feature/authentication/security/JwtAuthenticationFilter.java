@@ -5,7 +5,7 @@ import com.navaneeth.multitenantgstplatform.feature.user.UserRepository;
 import com.navaneeth.multitenantgstplatform.feature.user.User;
 import com.navaneeth.multitenantgstplatform.common.exception.InvalidTokenException;
 import com.navaneeth.multitenantgstplatform.feature.authentication.dto.JwtTokenData;
-import com.navaneeth.multitenantgstplatform.feature.authentication.service.JwtService;
+import com.navaneeth.multitenantgstplatform.feature.authentication.JwtService;
 import io.micrometer.common.lang.NonNull;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

@@ -1,6 +1,5 @@
-package com.navaneeth.multitenantgstplatform.feature.authentication.repository;
+package com.navaneeth.multitenantgstplatform.feature.authentication;
 
-import com.navaneeth.multitenantgstplatform.feature.authentication.entity.RefreshToken;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
