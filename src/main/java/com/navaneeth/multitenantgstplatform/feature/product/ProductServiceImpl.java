@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.product.service;
+package com.navaneeth.multitenantgstplatform.feature.product;
 
 import org.springframework.http.HttpStatus;
 import com.navaneeth.multitenantgstplatform.common.exception.AppException;
@@ -11,9 +11,6 @@ import com.navaneeth.multitenantgstplatform.feature.master.repository.UnitReposi
 import com.navaneeth.multitenantgstplatform.feature.product.dto.CreateProductRequest;
 import com.navaneeth.multitenantgstplatform.feature.product.dto.ProductResponse;
 import com.navaneeth.multitenantgstplatform.feature.product.dto.UpdateProductRequest;
-import com.navaneeth.multitenantgstplatform.feature.product.entity.Product;
-import com.navaneeth.multitenantgstplatform.feature.product.mapper.ProductMapper;
-import com.navaneeth.multitenantgstplatform.feature.product.repository.ProductRepository;
 import com.navaneeth.multitenantgstplatform.feature.tenant.entity.Tenant;
 import com.navaneeth.multitenantgstplatform.feature.tenant.repository.TenantRepository;
 import com.navaneeth.multitenantgstplatform.infrastructure.security.SecurityContextService;

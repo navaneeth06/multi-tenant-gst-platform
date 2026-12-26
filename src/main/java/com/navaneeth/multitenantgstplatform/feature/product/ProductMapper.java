@@ -1,9 +1,8 @@
-package com.navaneeth.multitenantgstplatform.feature.product.mapper;
+package com.navaneeth.multitenantgstplatform.feature.product;
 
 import com.navaneeth.multitenantgstplatform.feature.product.dto.CreateProductRequest;
 import com.navaneeth.multitenantgstplatform.feature.product.dto.ProductResponse;
 import com.navaneeth.multitenantgstplatform.feature.product.dto.UpdateProductRequest;
-import com.navaneeth.multitenantgstplatform.feature.product.entity.Product;
 import org.mapstruct.*;
 
 @Mapper(componentModel = "spring")

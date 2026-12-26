@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.product.entity;
+package com.navaneeth.multitenantgstplatform.feature.product;
 
 import com.navaneeth.multitenantgstplatform.feature.master.entity.GSTRate;
 import com.navaneeth.multitenantgstplatform.feature.master.entity.HsnCode;

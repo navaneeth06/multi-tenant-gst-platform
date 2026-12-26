@@ -1,6 +1,6 @@
 package com.navaneeth.multitenantgstplatform.feature.invoice.entity;
 
-import com.navaneeth.multitenantgstplatform.feature.product.entity.Product;
+import com.navaneeth.multitenantgstplatform.feature.product.Product;
 import jakarta.persistence.*;
 import lombok.*;
 

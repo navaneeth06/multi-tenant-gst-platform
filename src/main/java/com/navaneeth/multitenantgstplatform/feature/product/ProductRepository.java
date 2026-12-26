@@ -1,6 +1,5 @@
-package com.navaneeth.multitenantgstplatform.feature.product.repository;
+package com.navaneeth.multitenantgstplatform.feature.product;
 
-import com.navaneeth.multitenantgstplatform.feature.product.entity.Product;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

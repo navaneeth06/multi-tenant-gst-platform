@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.product.service;
+package com.navaneeth.multitenantgstplatform.feature.product;
 
 import com.navaneeth.multitenantgstplatform.feature.product.dto.CreateProductRequest;
 import com.navaneeth.multitenantgstplatform.feature.product.dto.ProductResponse;
