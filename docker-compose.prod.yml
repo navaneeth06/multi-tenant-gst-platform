@@ -1,0 +1,57 @@
+name: gst-platform
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gst_platform
+      POSTGRES_USER: gst
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gst -d gst_platform"]
+      interval: 10s
+      retries: 10
+
+  app:
+    build: .
+    image: gst-platform:latest
+    restart: unless-stopped
+    command: ["--seed=states"]
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/gst_platform
+      DB_USERNAME: gst
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL:?Set SUPERADMIN_EMAIL in .env}
+      SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:-}
+      SPRING_JPA_SHOW_SQL: "false"
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
+    mem_limit: 768m
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      backend:
+      web:
+        aliases:
+          - gst-app
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+
+volumes:
+  db-data:
+
+networks:
+  backend:
+    internal: true
+  web:
+    external: true
