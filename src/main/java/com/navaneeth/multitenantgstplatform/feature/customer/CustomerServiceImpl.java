@@ -1,13 +1,10 @@
-package com.navaneeth.multitenantgstplatform.feature.customer.service;
+package com.navaneeth.multitenantgstplatform.feature.customer;
 
 import org.springframework.http.HttpStatus;
 import com.navaneeth.multitenantgstplatform.common.exception.AppException;
 import com.navaneeth.multitenantgstplatform.feature.customer.dto.CreateCustomerRequest;
 import com.navaneeth.multitenantgstplatform.feature.customer.dto.CustomerResponse;
 import com.navaneeth.multitenantgstplatform.feature.customer.dto.UpdateCustomerRequest;
-import com.navaneeth.multitenantgstplatform.feature.customer.entity.Customer;
-import com.navaneeth.multitenantgstplatform.feature.customer.mapper.CustomerMapper;
-import com.navaneeth.multitenantgstplatform.feature.customer.repository.CustomerRepository;
 import com.navaneeth.multitenantgstplatform.feature.master.entity.State;
 import com.navaneeth.multitenantgstplatform.feature.master.repository.StateRepository;
 import com.navaneeth.multitenantgstplatform.feature.tenant.entity.Tenant;

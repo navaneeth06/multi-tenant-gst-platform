@@ -2,7 +2,7 @@ package com.navaneeth.multitenantgstplatform.feature.invoice.entity;
 
 import com.navaneeth.multitenantgstplatform.feature.authentication.entity.User;
 import com.navaneeth.multitenantgstplatform.feature.branch.entity.Branch;
-import com.navaneeth.multitenantgstplatform.feature.customer.entity.Customer;
+import com.navaneeth.multitenantgstplatform.feature.customer.Customer;
 import com.navaneeth.multitenantgstplatform.feature.gstregistration.entity.GSTRegistration;
 import com.navaneeth.multitenantgstplatform.feature.tenant.entity.Tenant;
 import jakarta.persistence.*;

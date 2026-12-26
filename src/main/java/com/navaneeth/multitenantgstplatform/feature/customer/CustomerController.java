@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.customer.controller;
+package com.navaneeth.multitenantgstplatform.feature.customer;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.navaneeth.multitenantgstplatform.common.factory.ApiResponseFactory;
@@ -6,7 +6,6 @@ import com.navaneeth.multitenantgstplatform.common.response.ApiResponse;
 import com.navaneeth.multitenantgstplatform.feature.customer.dto.CreateCustomerRequest;
 import com.navaneeth.multitenantgstplatform.feature.customer.dto.CustomerResponse;
 import com.navaneeth.multitenantgstplatform.feature.customer.dto.UpdateCustomerRequest;
-import com.navaneeth.multitenantgstplatform.feature.customer.service.CustomerService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

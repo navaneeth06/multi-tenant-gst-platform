@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.customer.service;
+package com.navaneeth.multitenantgstplatform.feature.customer;
 
 import com.navaneeth.multitenantgstplatform.feature.customer.dto.CreateCustomerRequest;
 import com.navaneeth.multitenantgstplatform.feature.customer.dto.CustomerResponse;

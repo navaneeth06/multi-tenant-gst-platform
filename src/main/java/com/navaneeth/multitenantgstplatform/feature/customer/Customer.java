@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.customer.entity;
+package com.navaneeth.multitenantgstplatform.feature.customer;
 
 import com.navaneeth.multitenantgstplatform.feature.master.entity.State;
 import com.navaneeth.multitenantgstplatform.feature.tenant.entity.Tenant;

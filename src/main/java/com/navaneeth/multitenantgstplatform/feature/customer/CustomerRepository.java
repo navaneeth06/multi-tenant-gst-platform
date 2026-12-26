@@ -1,6 +1,5 @@
-package com.navaneeth.multitenantgstplatform.feature.customer.repository;
+package com.navaneeth.multitenantgstplatform.feature.customer;
 
-import com.navaneeth.multitenantgstplatform.feature.customer.entity.Customer;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
