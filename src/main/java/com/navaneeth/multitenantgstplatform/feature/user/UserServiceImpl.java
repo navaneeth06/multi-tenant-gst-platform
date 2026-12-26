@@ -1,13 +1,10 @@
-package com.navaneeth.multitenantgstplatform.feature.authentication.service;
+package com.navaneeth.multitenantgstplatform.feature.user;
 
 import org.springframework.http.HttpStatus;
 import com.navaneeth.multitenantgstplatform.common.exception.AppException;
-import com.navaneeth.multitenantgstplatform.feature.authentication.dto.CreateUserRequest;
-import com.navaneeth.multitenantgstplatform.feature.authentication.dto.UpdateUserRequest;
-import com.navaneeth.multitenantgstplatform.feature.authentication.dto.UserResponse;
-import com.navaneeth.multitenantgstplatform.feature.authentication.entity.User;
-import com.navaneeth.multitenantgstplatform.feature.authentication.mapper.UserMapper;
-import com.navaneeth.multitenantgstplatform.feature.authentication.repository.UserRepository;
+import com.navaneeth.multitenantgstplatform.feature.user.dto.CreateUserRequest;
+import com.navaneeth.multitenantgstplatform.feature.user.dto.UpdateUserRequest;
+import com.navaneeth.multitenantgstplatform.feature.user.dto.UserResponse;
 import com.navaneeth.multitenantgstplatform.feature.authorization.Role;
 import com.navaneeth.multitenantgstplatform.feature.authorization.UserBranchAccess;
 import com.navaneeth.multitenantgstplatform.feature.authorization.RoleRepository;

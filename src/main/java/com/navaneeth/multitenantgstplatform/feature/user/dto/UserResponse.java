@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.authentication.dto;
+package com.navaneeth.multitenantgstplatform.feature.user.dto;
 
 import lombok.*;
 

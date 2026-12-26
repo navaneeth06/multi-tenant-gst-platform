@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.authentication.entity;
+package com.navaneeth.multitenantgstplatform.feature.user;
 
 import java.util.Locale;
 import com.navaneeth.multitenantgstplatform.feature.authorization.Role;

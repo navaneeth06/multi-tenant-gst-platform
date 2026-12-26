@@ -1,8 +1,8 @@
-package com.navaneeth.multitenantgstplatform.feature.authentication.service;
+package com.navaneeth.multitenantgstplatform.feature.user;
 
-import com.navaneeth.multitenantgstplatform.feature.authentication.dto.CreateUserRequest;
-import com.navaneeth.multitenantgstplatform.feature.authentication.dto.UpdateUserRequest;
-import com.navaneeth.multitenantgstplatform.feature.authentication.dto.UserResponse;
+import com.navaneeth.multitenantgstplatform.feature.user.dto.CreateUserRequest;
+import com.navaneeth.multitenantgstplatform.feature.user.dto.UpdateUserRequest;
+import com.navaneeth.multitenantgstplatform.feature.user.dto.UserResponse;
 
 import java.util.List;
 import java.util.UUID;

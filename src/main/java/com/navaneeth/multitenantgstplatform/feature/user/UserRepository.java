@@ -1,6 +1,5 @@
-package com.navaneeth.multitenantgstplatform.feature.authentication.repository;
+package com.navaneeth.multitenantgstplatform.feature.user;
 
-import com.navaneeth.multitenantgstplatform.feature.authentication.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 

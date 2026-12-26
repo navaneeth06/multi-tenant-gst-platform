@@ -1,7 +1,7 @@
 package com.navaneeth.multitenantgstplatform.infrastructure.seeder;
 
-import com.navaneeth.multitenantgstplatform.feature.authentication.entity.User;
-import com.navaneeth.multitenantgstplatform.feature.authentication.repository.UserRepository;
+import com.navaneeth.multitenantgstplatform.feature.user.User;
+import com.navaneeth.multitenantgstplatform.feature.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

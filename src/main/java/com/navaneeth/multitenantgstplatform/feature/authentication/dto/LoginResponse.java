@@ -1,5 +1,6 @@
 package com.navaneeth.multitenantgstplatform.feature.authentication.dto;
 
+import com.navaneeth.multitenantgstplatform.feature.user.dto.UserResponse;
 import lombok.*;
 
 @Getter

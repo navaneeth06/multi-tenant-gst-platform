@@ -1,5 +1,6 @@
 package com.navaneeth.multitenantgstplatform.feature.authentication.entity;
 
+import com.navaneeth.multitenantgstplatform.feature.user.User;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;

@@ -2,7 +2,7 @@ package com.navaneeth.multitenantgstplatform.feature.authentication.service;
 
 import com.navaneeth.multitenantgstplatform.common.exception.InvalidTokenException;
 import com.navaneeth.multitenantgstplatform.feature.authentication.dto.JwtTokenData;
-import com.navaneeth.multitenantgstplatform.feature.authentication.entity.User;
+import com.navaneeth.multitenantgstplatform.feature.user.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;

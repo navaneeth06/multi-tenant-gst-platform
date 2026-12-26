@@ -1,8 +1,8 @@
 package com.navaneeth.multitenantgstplatform.feature.authentication.security;
 
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import com.navaneeth.multitenantgstplatform.feature.authentication.repository.UserRepository;
-import com.navaneeth.multitenantgstplatform.feature.authentication.entity.User;
+import com.navaneeth.multitenantgstplatform.feature.user.UserRepository;
+import com.navaneeth.multitenantgstplatform.feature.user.User;
 import com.navaneeth.multitenantgstplatform.common.exception.InvalidTokenException;
 import com.navaneeth.multitenantgstplatform.feature.authentication.dto.JwtTokenData;
 import com.navaneeth.multitenantgstplatform.feature.authentication.service.JwtService;

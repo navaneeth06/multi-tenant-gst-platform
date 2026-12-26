@@ -5,9 +5,9 @@ import com.navaneeth.multitenantgstplatform.common.exception.InvalidCredentialsE
 import com.navaneeth.multitenantgstplatform.common.exception.UserInactiveException;
 import com.navaneeth.multitenantgstplatform.feature.authentication.dto.LoginRequest;
 import com.navaneeth.multitenantgstplatform.feature.authentication.dto.LoginResponse;
-import com.navaneeth.multitenantgstplatform.feature.authentication.dto.UserResponse;
-import com.navaneeth.multitenantgstplatform.feature.authentication.entity.User;
-import com.navaneeth.multitenantgstplatform.feature.authentication.repository.UserRepository;
+import com.navaneeth.multitenantgstplatform.feature.user.dto.UserResponse;
+import com.navaneeth.multitenantgstplatform.feature.user.User;
+import com.navaneeth.multitenantgstplatform.feature.user.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
