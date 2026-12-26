@@ -30,6 +30,7 @@ services:
       SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL:?Set SUPERADMIN_EMAIL in .env}
       SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:-}
       SPRING_JPA_SHOW_SQL: "false"
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
     mem_limit: 768m
     depends_on:
