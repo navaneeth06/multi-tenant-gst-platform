@@ -1,8 +1,8 @@
 package com.navaneeth.multitenantgstplatform.infrastructure.seeder;
 
-import com.navaneeth.multitenantgstplatform.feature.master.entity.State;
-import com.navaneeth.multitenantgstplatform.feature.master.entity.State.StateType;
-import com.navaneeth.multitenantgstplatform.feature.master.repository.StateRepository;
+import com.navaneeth.multitenantgstplatform.feature.master.state.State;
+import com.navaneeth.multitenantgstplatform.feature.master.state.State.StateType;
+import com.navaneeth.multitenantgstplatform.feature.master.state.StateRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;

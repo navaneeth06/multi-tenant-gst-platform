@@ -1,6 +1,6 @@
 package com.navaneeth.multitenantgstplatform.feature.gstregistration;
 
-import com.navaneeth.multitenantgstplatform.feature.master.entity.State;
+import com.navaneeth.multitenantgstplatform.feature.master.state.State;
 import com.navaneeth.multitenantgstplatform.feature.tenant.Tenant;
 import jakarta.persistence.*;
 import lombok.Getter;

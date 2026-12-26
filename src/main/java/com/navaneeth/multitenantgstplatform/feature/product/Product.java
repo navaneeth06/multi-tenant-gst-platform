@@ -1,8 +1,8 @@
 package com.navaneeth.multitenantgstplatform.feature.product;
 
-import com.navaneeth.multitenantgstplatform.feature.master.entity.GSTRate;
-import com.navaneeth.multitenantgstplatform.feature.master.entity.HsnCode;
-import com.navaneeth.multitenantgstplatform.feature.master.entity.Unit;
+import com.navaneeth.multitenantgstplatform.feature.master.gstrate.GSTRate;
+import com.navaneeth.multitenantgstplatform.feature.master.hsncode.HsnCode;
+import com.navaneeth.multitenantgstplatform.feature.master.unit.Unit;
 import com.navaneeth.multitenantgstplatform.feature.tenant.Tenant;
 import jakarta.persistence.*;
 import lombok.*;

@@ -2,12 +2,12 @@ package com.navaneeth.multitenantgstplatform.feature.product;
 
 import org.springframework.http.HttpStatus;
 import com.navaneeth.multitenantgstplatform.common.exception.AppException;
-import com.navaneeth.multitenantgstplatform.feature.master.entity.GSTRate;
-import com.navaneeth.multitenantgstplatform.feature.master.entity.HsnCode;
-import com.navaneeth.multitenantgstplatform.feature.master.entity.Unit;
-import com.navaneeth.multitenantgstplatform.feature.master.repository.GSTRateRepository;
-import com.navaneeth.multitenantgstplatform.feature.master.repository.HsnCodeRepository;
-import com.navaneeth.multitenantgstplatform.feature.master.repository.UnitRepository;
+import com.navaneeth.multitenantgstplatform.feature.master.gstrate.GSTRate;
+import com.navaneeth.multitenantgstplatform.feature.master.hsncode.HsnCode;
+import com.navaneeth.multitenantgstplatform.feature.master.unit.Unit;
+import com.navaneeth.multitenantgstplatform.feature.master.gstrate.GSTRateRepository;
+import com.navaneeth.multitenantgstplatform.feature.master.hsncode.HsnCodeRepository;
+import com.navaneeth.multitenantgstplatform.feature.master.unit.UnitRepository;
 import com.navaneeth.multitenantgstplatform.feature.product.dto.CreateProductRequest;
 import com.navaneeth.multitenantgstplatform.feature.product.dto.ProductResponse;
 import com.navaneeth.multitenantgstplatform.feature.product.dto.UpdateProductRequest;
