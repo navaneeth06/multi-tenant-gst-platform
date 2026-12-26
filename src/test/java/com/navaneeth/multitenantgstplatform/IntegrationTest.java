@@ -20,7 +20,9 @@ import java.util.concurrent.Future;
                 "jwt.secret=test-secret-that-is-at-least-32-characters",
                 "app.superadmin.email=" + TestData.SUPER_ADMIN,
                 "app.superadmin.password=" + TestData.PASSWORD,
-                "spring.jpa.show-sql=false"
+                "spring.jpa.show-sql=false",
+                "app.outbox.enabled=false",
+                "app.einvoice.mock-failure-rate=0"
         }
 )
 @Import({ApiClient.class, TestData.class})

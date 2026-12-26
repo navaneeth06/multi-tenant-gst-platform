@@ -21,6 +21,11 @@ jwt:
   refresh-expiration: 604800000
 
 app:
+  outbox:
+    enabled: true
+    poll-interval-ms: 2000
+  einvoice:
+    mock-failure-rate: ${EINVOICE_MOCK_FAILURE_RATE:0.2}
   superadmin:
     email: ${SUPERADMIN_EMAIL:admin@example.com}
     password: ${SUPERADMIN_PASSWORD:}
