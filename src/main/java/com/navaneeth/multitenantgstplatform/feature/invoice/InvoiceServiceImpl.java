@@ -1,6 +1,6 @@
 package com.navaneeth.multitenantgstplatform.feature.invoice;
 
-import com.navaneeth.multitenantgstplatform.feature.authorization.service.UserBranchAccessService;
+import com.navaneeth.multitenantgstplatform.feature.authorization.UserBranchAccessService;
 import org.springframework.http.HttpStatus;
 import com.navaneeth.multitenantgstplatform.common.exception.AppException;
 import com.navaneeth.multitenantgstplatform.feature.authentication.entity.User;

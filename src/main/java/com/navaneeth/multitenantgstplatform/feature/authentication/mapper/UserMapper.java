@@ -4,8 +4,8 @@ import com.navaneeth.multitenantgstplatform.feature.authentication.dto.CreateUse
 import com.navaneeth.multitenantgstplatform.feature.authentication.dto.UpdateUserRequest;
 import com.navaneeth.multitenantgstplatform.feature.authentication.dto.UserResponse;
 import com.navaneeth.multitenantgstplatform.feature.authentication.entity.User;
-import com.navaneeth.multitenantgstplatform.feature.authorization.entity.Role;
-import com.navaneeth.multitenantgstplatform.feature.authorization.entity.UserBranchAccess;
+import com.navaneeth.multitenantgstplatform.feature.authorization.Role;
+import com.navaneeth.multitenantgstplatform.feature.authorization.UserBranchAccess;
 import org.mapstruct.*;
 
 @Mapper(componentModel = "spring")

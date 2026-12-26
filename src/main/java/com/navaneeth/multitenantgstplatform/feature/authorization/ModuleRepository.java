@@ -1,6 +1,5 @@
-package com.navaneeth.multitenantgstplatform.feature.authorization.repository;
+package com.navaneeth.multitenantgstplatform.feature.authorization;
 
-import com.navaneeth.multitenantgstplatform.feature.authorization.entity.Module;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.UUID;

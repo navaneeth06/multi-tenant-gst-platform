@@ -1,9 +1,8 @@
-package com.navaneeth.multitenantgstplatform.feature.authorization.mapper;
+package com.navaneeth.multitenantgstplatform.feature.authorization;
 
 import com.navaneeth.multitenantgstplatform.feature.authorization.dto.CreateRoleRequest;
 import com.navaneeth.multitenantgstplatform.feature.authorization.dto.RoleResponse;
 import com.navaneeth.multitenantgstplatform.feature.authorization.dto.UpdateRoleRequest;
-import com.navaneeth.multitenantgstplatform.feature.authorization.entity.Role;
 import org.mapstruct.*;
 
 @Mapper(componentModel = "spring")

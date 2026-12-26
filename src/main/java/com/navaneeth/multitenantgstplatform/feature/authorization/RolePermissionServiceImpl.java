@@ -1,13 +1,9 @@
-package com.navaneeth.multitenantgstplatform.feature.authorization.service;
+package com.navaneeth.multitenantgstplatform.feature.authorization;
 
 import com.navaneeth.multitenantgstplatform.infrastructure.security.SecurityContextService;
 import com.navaneeth.multitenantgstplatform.common.exception.AppException;
 import com.navaneeth.multitenantgstplatform.feature.authorization.dto.RolePermissionRequest;
 import com.navaneeth.multitenantgstplatform.feature.authorization.dto.RolePermissionResponse;
-import com.navaneeth.multitenantgstplatform.feature.authorization.entity.Permission;
-import com.navaneeth.multitenantgstplatform.feature.authorization.entity.Role;
-import com.navaneeth.multitenantgstplatform.feature.authorization.repository.PermissionRepository;
-import com.navaneeth.multitenantgstplatform.feature.authorization.repository.RoleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

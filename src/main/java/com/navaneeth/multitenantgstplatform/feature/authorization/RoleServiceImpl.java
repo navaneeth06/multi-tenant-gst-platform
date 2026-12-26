@@ -1,12 +1,9 @@
-package com.navaneeth.multitenantgstplatform.feature.authorization.service;
+package com.navaneeth.multitenantgstplatform.feature.authorization;
 
 import com.navaneeth.multitenantgstplatform.common.exception.AppException;
 import com.navaneeth.multitenantgstplatform.feature.authorization.dto.CreateRoleRequest;
 import com.navaneeth.multitenantgstplatform.feature.authorization.dto.RoleResponse;
 import com.navaneeth.multitenantgstplatform.feature.authorization.dto.UpdateRoleRequest;
-import com.navaneeth.multitenantgstplatform.feature.authorization.entity.Role;
-import com.navaneeth.multitenantgstplatform.feature.authorization.mapper.RoleMapper;
-import com.navaneeth.multitenantgstplatform.feature.authorization.repository.RoleRepository;
 import com.navaneeth.multitenantgstplatform.feature.tenant.Tenant;
 import com.navaneeth.multitenantgstplatform.feature.tenant.TenantRepository;
 import com.navaneeth.multitenantgstplatform.infrastructure.security.SecurityContextService;

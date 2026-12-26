@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.authorization.controller;
+package com.navaneeth.multitenantgstplatform.feature.authorization;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.navaneeth.multitenantgstplatform.common.factory.ApiResponseFactory;
@@ -6,7 +6,6 @@ import com.navaneeth.multitenantgstplatform.common.response.ApiResponse;
 import com.navaneeth.multitenantgstplatform.feature.authorization.dto.CreateRoleRequest;
 import com.navaneeth.multitenantgstplatform.feature.authorization.dto.RoleResponse;
 import com.navaneeth.multitenantgstplatform.feature.authorization.dto.UpdateRoleRequest;
-import com.navaneeth.multitenantgstplatform.feature.authorization.service.RoleService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

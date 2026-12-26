@@ -8,10 +8,10 @@ import com.navaneeth.multitenantgstplatform.feature.authentication.dto.UserRespo
 import com.navaneeth.multitenantgstplatform.feature.authentication.entity.User;
 import com.navaneeth.multitenantgstplatform.feature.authentication.mapper.UserMapper;
 import com.navaneeth.multitenantgstplatform.feature.authentication.repository.UserRepository;
-import com.navaneeth.multitenantgstplatform.feature.authorization.entity.Role;
-import com.navaneeth.multitenantgstplatform.feature.authorization.entity.UserBranchAccess;
-import com.navaneeth.multitenantgstplatform.feature.authorization.repository.RoleRepository;
-import com.navaneeth.multitenantgstplatform.feature.authorization.repository.UserBranchAccessRepository;
+import com.navaneeth.multitenantgstplatform.feature.authorization.Role;
+import com.navaneeth.multitenantgstplatform.feature.authorization.UserBranchAccess;
+import com.navaneeth.multitenantgstplatform.feature.authorization.RoleRepository;
+import com.navaneeth.multitenantgstplatform.feature.authorization.UserBranchAccessRepository;
 import com.navaneeth.multitenantgstplatform.feature.branch.Branch;
 import com.navaneeth.multitenantgstplatform.feature.branch.BranchRepository;
 import com.navaneeth.multitenantgstplatform.feature.tenant.Tenant;

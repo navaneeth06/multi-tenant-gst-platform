@@ -1,11 +1,11 @@
 package com.navaneeth.multitenantgstplatform.infrastructure.seeder;
 
-import com.navaneeth.multitenantgstplatform.feature.authorization.entity.Module;
-import com.navaneeth.multitenantgstplatform.feature.authorization.entity.Permission;
-import com.navaneeth.multitenantgstplatform.feature.authorization.entity.Role;
-import com.navaneeth.multitenantgstplatform.feature.authorization.repository.ModuleRepository;
-import com.navaneeth.multitenantgstplatform.feature.authorization.repository.PermissionRepository;
-import com.navaneeth.multitenantgstplatform.feature.authorization.repository.RoleRepository;
+import com.navaneeth.multitenantgstplatform.feature.authorization.Module;
+import com.navaneeth.multitenantgstplatform.feature.authorization.Permission;
+import com.navaneeth.multitenantgstplatform.feature.authorization.Role;
+import com.navaneeth.multitenantgstplatform.feature.authorization.ModuleRepository;
+import com.navaneeth.multitenantgstplatform.feature.authorization.PermissionRepository;
+import com.navaneeth.multitenantgstplatform.feature.authorization.RoleRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 

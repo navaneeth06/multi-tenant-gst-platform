@@ -1,8 +1,8 @@
 package com.navaneeth.multitenantgstplatform.feature.authentication.entity;
 
 import java.util.Locale;
-import com.navaneeth.multitenantgstplatform.feature.authorization.entity.Role;
-import com.navaneeth.multitenantgstplatform.feature.authorization.entity.UserBranchAccess;
+import com.navaneeth.multitenantgstplatform.feature.authorization.Role;
+import com.navaneeth.multitenantgstplatform.feature.authorization.UserBranchAccess;
 import com.navaneeth.multitenantgstplatform.feature.tenant.Tenant;
 import jakarta.persistence.*;
 import lombok.*;

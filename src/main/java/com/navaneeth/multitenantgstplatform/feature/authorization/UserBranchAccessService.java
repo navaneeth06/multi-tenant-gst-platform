@@ -1,6 +1,5 @@
-package com.navaneeth.multitenantgstplatform.feature.authorization.service;
+package com.navaneeth.multitenantgstplatform.feature.authorization;
 
-import com.navaneeth.multitenantgstplatform.feature.authorization.repository.UserBranchAccessRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

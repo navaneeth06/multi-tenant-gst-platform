@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.authorization.service;
+package com.navaneeth.multitenantgstplatform.feature.authorization;
 
 import com.navaneeth.multitenantgstplatform.feature.authorization.dto.CreateRoleRequest;
 import com.navaneeth.multitenantgstplatform.feature.authorization.dto.RoleResponse;

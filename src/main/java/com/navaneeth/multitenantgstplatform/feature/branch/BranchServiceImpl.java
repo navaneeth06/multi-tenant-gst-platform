@@ -1,7 +1,7 @@
 package com.navaneeth.multitenantgstplatform.feature.branch;
 
-import com.navaneeth.multitenantgstplatform.feature.authorization.repository.UserBranchAccessRepository;
-import com.navaneeth.multitenantgstplatform.feature.authorization.entity.UserBranchAccess;
+import com.navaneeth.multitenantgstplatform.feature.authorization.UserBranchAccessRepository;
+import com.navaneeth.multitenantgstplatform.feature.authorization.UserBranchAccess;
 import com.navaneeth.multitenantgstplatform.feature.authentication.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import com.navaneeth.multitenantgstplatform.common.exception.AppException;

@@ -1,8 +1,8 @@
 package com.navaneeth.multitenantgstplatform.feature.tenant;
 
-import com.navaneeth.multitenantgstplatform.feature.authorization.repository.PermissionRepository;
-import com.navaneeth.multitenantgstplatform.feature.authorization.repository.RoleRepository;
-import com.navaneeth.multitenantgstplatform.feature.authorization.entity.Role;
+import com.navaneeth.multitenantgstplatform.feature.authorization.PermissionRepository;
+import com.navaneeth.multitenantgstplatform.feature.authorization.RoleRepository;
+import com.navaneeth.multitenantgstplatform.feature.authorization.Role;
 import com.navaneeth.multitenantgstplatform.feature.authentication.repository.UserRepository;
 import com.navaneeth.multitenantgstplatform.feature.authentication.entity.User;
 import org.springframework.security.crypto.password.PasswordEncoder;

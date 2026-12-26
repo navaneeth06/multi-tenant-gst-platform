@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.authorization.entity;
+package com.navaneeth.multitenantgstplatform.feature.authorization;
 
 import jakarta.persistence.*;
 import lombok.*;
