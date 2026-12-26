@@ -9,6 +9,8 @@ import com.navaneeth.multitenantgstplatform.feature.branch.entity.Branch;
 import com.navaneeth.multitenantgstplatform.feature.branch.repository.BranchRepository;
 import com.navaneeth.multitenantgstplatform.feature.customer.entity.Customer;
 import com.navaneeth.multitenantgstplatform.feature.customer.repository.CustomerRepository;
+import com.navaneeth.multitenantgstplatform.feature.einvoice.entity.OutboxEvent;
+import com.navaneeth.multitenantgstplatform.feature.einvoice.repository.OutboxEventRepository;
 import com.navaneeth.multitenantgstplatform.feature.gstregistration.entity.GSTRegistration;
 import com.navaneeth.multitenantgstplatform.feature.invoice.dto.CreateInvoiceRequest;
 import com.navaneeth.multitenantgstplatform.feature.invoice.dto.InvoiceResponse;
@@ -42,6 +44,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     private static final int MAX_IDEMPOTENCY_KEY_LENGTH = 200;
 
     private final InvoiceRepository invoiceRepository;
+    private final OutboxEventRepository outboxEventRepository;
     private final GstInvoiceCounterRepository counterRepository;
     private final BranchRepository branchRepository;
     private final CustomerRepository customerRepository;
@@ -149,7 +152,7 @@ public class InvoiceServiceImpl implements InvoiceService {
                 .totalSgst(invoiceTax.totalSgst())
                 .totalIgst(invoiceTax.totalIgst())
                 .grandTotal(invoiceTax.grandTotal())
-                .status(Invoice.InvoiceStatus.CONFIRMED)
+                .status(Invoice.InvoiceStatus.PENDING_IRN)
                 .idempotencyKey(key)
                 .createdBy(createdBy)
                 .build();
@@ -159,7 +162,9 @@ public class InvoiceServiceImpl implements InvoiceService {
 
         Invoice saved = invoiceRepository.saveAndFlush(invoice);   // cascades items; flush fills createdAt
 
-        // TODO: insert outbox_messages row here (Module 10) — same transaction
+        // Same transaction as the invoice, so every saved invoice is registered by OutboxWorker.
+        outboxEventRepository.save(OutboxEvent.invoiceCreated(saved.getId()));
+
         // TODO: insert audit_logs row here (Module 12) — same transaction
 
         return invoiceMapper.toResponse(saved);
