@@ -1,6 +1,6 @@
 package com.navaneeth.multitenantgstplatform.feature.einvoice.client;
 
-import com.navaneeth.multitenantgstplatform.feature.invoice.entity.Invoice;
+import com.navaneeth.multitenantgstplatform.feature.invoice.Invoice;
 
 public interface EInvoiceClient {
 

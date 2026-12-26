@@ -1,6 +1,5 @@
-package com.navaneeth.multitenantgstplatform.feature.invoice.repository;
+package com.navaneeth.multitenantgstplatform.feature.invoice;
 
-import com.navaneeth.multitenantgstplatform.feature.invoice.entity.GstInvoiceCounter;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;

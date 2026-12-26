@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.invoice.service;
+package com.navaneeth.multitenantgstplatform.feature.invoice;
 
 import com.navaneeth.multitenantgstplatform.feature.authorization.service.UserBranchAccessService;
 import org.springframework.http.HttpStatus;
@@ -14,12 +14,6 @@ import com.navaneeth.multitenantgstplatform.feature.einvoice.repository.OutboxEv
 import com.navaneeth.multitenantgstplatform.feature.gstregistration.GSTRegistration;
 import com.navaneeth.multitenantgstplatform.feature.invoice.dto.CreateInvoiceRequest;
 import com.navaneeth.multitenantgstplatform.feature.invoice.dto.InvoiceResponse;
-import com.navaneeth.multitenantgstplatform.feature.invoice.entity.GstInvoiceCounter;
-import com.navaneeth.multitenantgstplatform.feature.invoice.entity.Invoice;
-import com.navaneeth.multitenantgstplatform.feature.invoice.entity.InvoiceItem;
-import com.navaneeth.multitenantgstplatform.feature.invoice.mapper.InvoiceMapper;
-import com.navaneeth.multitenantgstplatform.feature.invoice.repository.GstInvoiceCounterRepository;
-import com.navaneeth.multitenantgstplatform.feature.invoice.repository.InvoiceRepository;
 import com.navaneeth.multitenantgstplatform.feature.product.Product;
 import com.navaneeth.multitenantgstplatform.feature.product.ProductRepository;
 import com.navaneeth.multitenantgstplatform.infrastructure.security.SecurityContextService;

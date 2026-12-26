@@ -1,8 +1,6 @@
-package com.navaneeth.multitenantgstplatform.feature.invoice.mapper;
+package com.navaneeth.multitenantgstplatform.feature.invoice;
 
 import com.navaneeth.multitenantgstplatform.feature.invoice.dto.InvoiceResponse;
-import com.navaneeth.multitenantgstplatform.feature.invoice.entity.Invoice;
-import com.navaneeth.multitenantgstplatform.feature.invoice.entity.InvoiceItem;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

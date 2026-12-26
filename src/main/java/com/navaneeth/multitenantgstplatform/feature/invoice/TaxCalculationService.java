@@ -1,6 +1,5 @@
-package com.navaneeth.multitenantgstplatform.feature.invoice.service;
+package com.navaneeth.multitenantgstplatform.feature.invoice;
 
-import com.navaneeth.multitenantgstplatform.feature.invoice.entity.Invoice;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;

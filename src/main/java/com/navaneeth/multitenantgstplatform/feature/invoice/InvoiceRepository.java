@@ -1,8 +1,7 @@
-package com.navaneeth.multitenantgstplatform.feature.invoice.repository;
+package com.navaneeth.multitenantgstplatform.feature.invoice;
 
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.Query;
-import com.navaneeth.multitenantgstplatform.feature.invoice.entity.Invoice;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

@@ -1,11 +1,10 @@
-package com.navaneeth.multitenantgstplatform.feature.invoice.controller;
+package com.navaneeth.multitenantgstplatform.feature.invoice;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.navaneeth.multitenantgstplatform.common.factory.ApiResponseFactory;
 import com.navaneeth.multitenantgstplatform.common.response.ApiResponse;
 import com.navaneeth.multitenantgstplatform.feature.invoice.dto.CreateInvoiceRequest;
 import com.navaneeth.multitenantgstplatform.feature.invoice.dto.InvoiceResponse;
-import com.navaneeth.multitenantgstplatform.feature.invoice.service.InvoiceService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

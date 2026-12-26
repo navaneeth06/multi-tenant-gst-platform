@@ -1,9 +1,9 @@
 package com.navaneeth.multitenantgstplatform.feature.invoice;
 
-import com.navaneeth.multitenantgstplatform.feature.invoice.entity.Invoice.TaxType;
-import com.navaneeth.multitenantgstplatform.feature.invoice.service.TaxCalculationService;
-import com.navaneeth.multitenantgstplatform.feature.invoice.service.TaxCalculationService.InvoiceTax;
-import com.navaneeth.multitenantgstplatform.feature.invoice.service.TaxCalculationService.LineItemTax;
+import com.navaneeth.multitenantgstplatform.feature.invoice.Invoice.TaxType;
+import com.navaneeth.multitenantgstplatform.feature.invoice.TaxCalculationService;
+import com.navaneeth.multitenantgstplatform.feature.invoice.TaxCalculationService.InvoiceTax;
+import com.navaneeth.multitenantgstplatform.feature.invoice.TaxCalculationService.LineItemTax;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;

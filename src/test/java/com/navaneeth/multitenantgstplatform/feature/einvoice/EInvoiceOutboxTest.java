@@ -7,7 +7,7 @@ import com.navaneeth.multitenantgstplatform.feature.einvoice.client.EInvoiceClie
 import com.navaneeth.multitenantgstplatform.feature.einvoice.entity.OutboxEvent;
 import com.navaneeth.multitenantgstplatform.feature.einvoice.repository.OutboxEventRepository;
 import com.navaneeth.multitenantgstplatform.feature.einvoice.service.OutboxWorker;
-import com.navaneeth.multitenantgstplatform.feature.invoice.entity.Invoice;
+import com.navaneeth.multitenantgstplatform.feature.invoice.Invoice;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;

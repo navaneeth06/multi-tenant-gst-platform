@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.invoice.entity;
+package com.navaneeth.multitenantgstplatform.feature.invoice;
 
 import com.navaneeth.multitenantgstplatform.feature.authentication.entity.User;
 import com.navaneeth.multitenantgstplatform.feature.branch.Branch;
