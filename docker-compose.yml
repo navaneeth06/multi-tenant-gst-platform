@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: gst_platform
+      POSTGRES_USER: gst
+      POSTGRES_PASSWORD: gst
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gst -d gst_platform"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    command: ["--seed=states"]
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/gst_platform
+      DB_USERNAME: gst
+      DB_PASSWORD: gst
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL:-admin@example.com}
+      SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
