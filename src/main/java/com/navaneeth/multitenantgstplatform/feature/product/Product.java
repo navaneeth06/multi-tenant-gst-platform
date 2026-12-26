@@ -3,7 +3,7 @@ package com.navaneeth.multitenantgstplatform.feature.product;
 import com.navaneeth.multitenantgstplatform.feature.master.entity.GSTRate;
 import com.navaneeth.multitenantgstplatform.feature.master.entity.HsnCode;
 import com.navaneeth.multitenantgstplatform.feature.master.entity.Unit;
-import com.navaneeth.multitenantgstplatform.feature.tenant.entity.Tenant;
+import com.navaneeth.multitenantgstplatform.feature.tenant.Tenant;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;

@@ -8,8 +8,8 @@ import com.navaneeth.multitenantgstplatform.feature.gstregistration.mapper.GSTRe
 import com.navaneeth.multitenantgstplatform.feature.gstregistration.repository.GSTRegistrationRepository;
 import com.navaneeth.multitenantgstplatform.feature.master.entity.State;
 import com.navaneeth.multitenantgstplatform.feature.master.repository.StateRepository;
-import com.navaneeth.multitenantgstplatform.feature.tenant.entity.Tenant;
-import com.navaneeth.multitenantgstplatform.feature.tenant.repository.TenantRepository;
+import com.navaneeth.multitenantgstplatform.feature.tenant.Tenant;
+import com.navaneeth.multitenantgstplatform.feature.tenant.TenantRepository;
 import com.navaneeth.multitenantgstplatform.infrastructure.security.SecurityContextService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

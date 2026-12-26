@@ -7,8 +7,8 @@ import com.navaneeth.multitenantgstplatform.feature.authorization.dto.UpdateRole
 import com.navaneeth.multitenantgstplatform.feature.authorization.entity.Role;
 import com.navaneeth.multitenantgstplatform.feature.authorization.mapper.RoleMapper;
 import com.navaneeth.multitenantgstplatform.feature.authorization.repository.RoleRepository;
-import com.navaneeth.multitenantgstplatform.feature.tenant.entity.Tenant;
-import com.navaneeth.multitenantgstplatform.feature.tenant.repository.TenantRepository;
+import com.navaneeth.multitenantgstplatform.feature.tenant.Tenant;
+import com.navaneeth.multitenantgstplatform.feature.tenant.TenantRepository;
 import com.navaneeth.multitenantgstplatform.infrastructure.security.SecurityContextService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

@@ -1,9 +1,8 @@
-package com.navaneeth.multitenantgstplatform.feature.tenant.mapper;
+package com.navaneeth.multitenantgstplatform.feature.tenant;
 
 import com.navaneeth.multitenantgstplatform.feature.tenant.dto.CreateTenantRequest;
 import com.navaneeth.multitenantgstplatform.feature.tenant.dto.TenantResponse;
 import com.navaneeth.multitenantgstplatform.feature.tenant.dto.UpdateTenantRequest;
-import com.navaneeth.multitenantgstplatform.feature.tenant.entity.Tenant;
 import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;

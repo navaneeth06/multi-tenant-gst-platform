@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.tenant.service;
+package com.navaneeth.multitenantgstplatform.feature.tenant;
 
 import com.navaneeth.multitenantgstplatform.feature.authorization.repository.PermissionRepository;
 import com.navaneeth.multitenantgstplatform.feature.authorization.repository.RoleRepository;
@@ -15,9 +15,6 @@ import com.navaneeth.multitenantgstplatform.common.exception.AppException;
 import com.navaneeth.multitenantgstplatform.feature.tenant.dto.CreateTenantRequest;
 import com.navaneeth.multitenantgstplatform.feature.tenant.dto.TenantResponse;
 import com.navaneeth.multitenantgstplatform.feature.tenant.dto.UpdateTenantRequest;
-import com.navaneeth.multitenantgstplatform.feature.tenant.entity.Tenant;
-import com.navaneeth.multitenantgstplatform.feature.tenant.mapper.TenantMapper;
-import com.navaneeth.multitenantgstplatform.feature.tenant.repository.TenantRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;

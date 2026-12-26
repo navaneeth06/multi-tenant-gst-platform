@@ -3,7 +3,7 @@ package com.navaneeth.multitenantgstplatform.feature.authentication.entity;
 import java.util.Locale;
 import com.navaneeth.multitenantgstplatform.feature.authorization.entity.Role;
 import com.navaneeth.multitenantgstplatform.feature.authorization.entity.UserBranchAccess;
-import com.navaneeth.multitenantgstplatform.feature.tenant.entity.Tenant;
+import com.navaneeth.multitenantgstplatform.feature.tenant.Tenant;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;

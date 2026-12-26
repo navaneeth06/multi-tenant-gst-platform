@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.tenant.service;
+package com.navaneeth.multitenantgstplatform.feature.tenant;
 
 import com.navaneeth.multitenantgstplatform.feature.tenant.dto.CreateTenantRequest;
 import com.navaneeth.multitenantgstplatform.feature.tenant.dto.TenantResponse;

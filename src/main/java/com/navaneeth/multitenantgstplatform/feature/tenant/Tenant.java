@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.tenant.entity;
+package com.navaneeth.multitenantgstplatform.feature.tenant;
 
 import jakarta.persistence.*;
 import lombok.*;

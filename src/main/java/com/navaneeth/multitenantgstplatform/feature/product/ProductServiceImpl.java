@@ -11,8 +11,8 @@ import com.navaneeth.multitenantgstplatform.feature.master.repository.UnitReposi
 import com.navaneeth.multitenantgstplatform.feature.product.dto.CreateProductRequest;
 import com.navaneeth.multitenantgstplatform.feature.product.dto.ProductResponse;
 import com.navaneeth.multitenantgstplatform.feature.product.dto.UpdateProductRequest;
-import com.navaneeth.multitenantgstplatform.feature.tenant.entity.Tenant;
-import com.navaneeth.multitenantgstplatform.feature.tenant.repository.TenantRepository;
+import com.navaneeth.multitenantgstplatform.feature.tenant.Tenant;
+import com.navaneeth.multitenantgstplatform.feature.tenant.TenantRepository;
 import com.navaneeth.multitenantgstplatform.infrastructure.security.SecurityContextService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;

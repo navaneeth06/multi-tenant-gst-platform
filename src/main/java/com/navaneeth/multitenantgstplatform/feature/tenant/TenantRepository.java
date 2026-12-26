@@ -1,6 +1,5 @@
-package com.navaneeth.multitenantgstplatform.feature.tenant.repository;
+package com.navaneeth.multitenantgstplatform.feature.tenant;
 
-import com.navaneeth.multitenantgstplatform.feature.tenant.entity.Tenant;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.UUID;

@@ -4,7 +4,7 @@ import com.navaneeth.multitenantgstplatform.feature.authentication.entity.User;
 import com.navaneeth.multitenantgstplatform.feature.branch.Branch;
 import com.navaneeth.multitenantgstplatform.feature.customer.Customer;
 import com.navaneeth.multitenantgstplatform.feature.gstregistration.entity.GSTRegistration;
-import com.navaneeth.multitenantgstplatform.feature.tenant.entity.Tenant;
+import com.navaneeth.multitenantgstplatform.feature.tenant.Tenant;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;

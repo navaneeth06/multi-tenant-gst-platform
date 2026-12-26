@@ -10,8 +10,8 @@ import com.navaneeth.multitenantgstplatform.feature.branch.dto.CreateBranchReque
 import com.navaneeth.multitenantgstplatform.feature.branch.dto.UpdateBranchRequest;
 import com.navaneeth.multitenantgstplatform.feature.gstregistration.entity.GSTRegistration;
 import com.navaneeth.multitenantgstplatform.feature.gstregistration.repository.GSTRegistrationRepository;
-import com.navaneeth.multitenantgstplatform.feature.tenant.entity.Tenant;
-import com.navaneeth.multitenantgstplatform.feature.tenant.repository.TenantRepository;
+import com.navaneeth.multitenantgstplatform.feature.tenant.Tenant;
+import com.navaneeth.multitenantgstplatform.feature.tenant.TenantRepository;
 import com.navaneeth.multitenantgstplatform.infrastructure.security.SecurityContextService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

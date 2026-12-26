@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.tenant.controller;
+package com.navaneeth.multitenantgstplatform.feature.tenant;
 
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -6,7 +6,6 @@ import com.navaneeth.multitenantgstplatform.common.response.ApiResponse;
 import com.navaneeth.multitenantgstplatform.feature.tenant.dto.CreateTenantRequest;
 import com.navaneeth.multitenantgstplatform.feature.tenant.dto.TenantResponse;
 import com.navaneeth.multitenantgstplatform.feature.tenant.dto.UpdateTenantRequest;
-import com.navaneeth.multitenantgstplatform.feature.tenant.service.TenantService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

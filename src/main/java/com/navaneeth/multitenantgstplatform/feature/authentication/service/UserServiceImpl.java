@@ -14,8 +14,8 @@ import com.navaneeth.multitenantgstplatform.feature.authorization.repository.Rol
 import com.navaneeth.multitenantgstplatform.feature.authorization.repository.UserBranchAccessRepository;
 import com.navaneeth.multitenantgstplatform.feature.branch.Branch;
 import com.navaneeth.multitenantgstplatform.feature.branch.BranchRepository;
-import com.navaneeth.multitenantgstplatform.feature.tenant.entity.Tenant;
-import com.navaneeth.multitenantgstplatform.feature.tenant.repository.TenantRepository;
+import com.navaneeth.multitenantgstplatform.feature.tenant.Tenant;
+import com.navaneeth.multitenantgstplatform.feature.tenant.TenantRepository;
 import com.navaneeth.multitenantgstplatform.infrastructure.security.SecurityContextService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
