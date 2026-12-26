@@ -1,6 +1,5 @@
-package com.navaneeth.multitenantgstplatform.feature.branch.repository;
+package com.navaneeth.multitenantgstplatform.feature.branch;
 
-import com.navaneeth.multitenantgstplatform.feature.branch.entity.Branch;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

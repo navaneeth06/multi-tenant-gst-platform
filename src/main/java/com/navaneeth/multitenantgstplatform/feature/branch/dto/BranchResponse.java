@@ -1,6 +1,6 @@
 package com.navaneeth.multitenantgstplatform.feature.branch.dto;
 
-import com.navaneeth.multitenantgstplatform.feature.branch.entity.Branch.BranchStatus;
+import com.navaneeth.multitenantgstplatform.feature.branch.Branch.BranchStatus;
 
 import java.time.OffsetDateTime;
 import java.util.UUID;

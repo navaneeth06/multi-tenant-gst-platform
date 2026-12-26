@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.branch.entity;
+package com.navaneeth.multitenantgstplatform.feature.branch;
 
 import com.navaneeth.multitenantgstplatform.feature.gstregistration.entity.GSTRegistration;
 import com.navaneeth.multitenantgstplatform.feature.tenant.entity.Tenant;

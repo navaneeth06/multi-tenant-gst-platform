@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.branch.service;
+package com.navaneeth.multitenantgstplatform.feature.branch;
 
 import com.navaneeth.multitenantgstplatform.feature.authorization.repository.UserBranchAccessRepository;
 import com.navaneeth.multitenantgstplatform.feature.authorization.entity.UserBranchAccess;
@@ -8,9 +8,6 @@ import com.navaneeth.multitenantgstplatform.common.exception.AppException;
 import com.navaneeth.multitenantgstplatform.feature.branch.dto.BranchResponse;
 import com.navaneeth.multitenantgstplatform.feature.branch.dto.CreateBranchRequest;
 import com.navaneeth.multitenantgstplatform.feature.branch.dto.UpdateBranchRequest;
-import com.navaneeth.multitenantgstplatform.feature.branch.entity.Branch;
-import com.navaneeth.multitenantgstplatform.feature.branch.mapper.BranchMapper;
-import com.navaneeth.multitenantgstplatform.feature.branch.repository.BranchRepository;
 import com.navaneeth.multitenantgstplatform.feature.gstregistration.entity.GSTRegistration;
 import com.navaneeth.multitenantgstplatform.feature.gstregistration.repository.GSTRegistrationRepository;
 import com.navaneeth.multitenantgstplatform.feature.tenant.entity.Tenant;

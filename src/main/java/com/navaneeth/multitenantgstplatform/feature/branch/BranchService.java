@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.branch.service;
+package com.navaneeth.multitenantgstplatform.feature.branch;
 
 import com.navaneeth.multitenantgstplatform.feature.branch.dto.BranchResponse;
 import com.navaneeth.multitenantgstplatform.feature.branch.dto.CreateBranchRequest;

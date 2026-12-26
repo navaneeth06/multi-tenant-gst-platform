@@ -1,4 +1,4 @@
-package com.navaneeth.multitenantgstplatform.feature.branch.controller;
+package com.navaneeth.multitenantgstplatform.feature.branch;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.navaneeth.multitenantgstplatform.common.factory.ApiResponseFactory;
@@ -6,7 +6,6 @@ import com.navaneeth.multitenantgstplatform.common.response.ApiResponse;
 import com.navaneeth.multitenantgstplatform.feature.branch.dto.BranchResponse;
 import com.navaneeth.multitenantgstplatform.feature.branch.dto.CreateBranchRequest;
 import com.navaneeth.multitenantgstplatform.feature.branch.dto.UpdateBranchRequest;
-import com.navaneeth.multitenantgstplatform.feature.branch.service.BranchService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

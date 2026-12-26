@@ -1,9 +1,8 @@
-package com.navaneeth.multitenantgstplatform.feature.branch.mapper;
+package com.navaneeth.multitenantgstplatform.feature.branch;
 
 import com.navaneeth.multitenantgstplatform.feature.branch.dto.BranchResponse;
 import com.navaneeth.multitenantgstplatform.feature.branch.dto.CreateBranchRequest;
 import com.navaneeth.multitenantgstplatform.feature.branch.dto.UpdateBranchRequest;
-import com.navaneeth.multitenantgstplatform.feature.branch.entity.Branch;
 import org.mapstruct.*;
 
 @Mapper(componentModel = "spring")
