@@ -52,10 +52,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return List.of(new SimpleGrantedAuthority("ROLE_PLATFORM_ADMIN"));
         }
 
-        return user.getRoles().stream()
-                .flatMap(role -> role.getPermissions().stream())
-                .map(permission -> permission.getModule().getSlug() + ":" + permission.getAction())
-                .distinct()
+        return user.permissions().stream()
                 .map(SimpleGrantedAuthority::new)
                 .toList();
     }

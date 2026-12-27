@@ -11,6 +11,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.OffsetDateTime;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -68,6 +69,18 @@ public class User {
 
     public boolean isPlatformAdmin() {
         return tenant == null;
+    }
+
+    // Platform admins manage tenants and shared data, not a tenant's own records.
+    public List<String> permissions() {
+        if (isPlatformAdmin()) {
+            return List.of();
+        }
+        return roles.stream()
+                .flatMap(role -> role.getPermissions().stream())
+                .map(permission -> permission.getModule().getSlug() + ":" + permission.getAction())
+                .distinct()
+                .toList();
     }
 
     public boolean canAccessPlatform() {

@@ -3,6 +3,8 @@ package com.navaneeth.multitenantgstplatform.feature.authentication.dto;
 import com.navaneeth.multitenantgstplatform.feature.user.dto.UserResponse;
 import lombok.*;
 
+import java.util.List;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -19,5 +21,6 @@ public class LoginResponse {
     private long expiresIn;
 
     private UserResponse user;
+    private List<String> permissions;
 
 }

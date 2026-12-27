@@ -6,6 +6,7 @@ import com.navaneeth.multitenantgstplatform.TestData;
 import com.navaneeth.multitenantgstplatform.TestData.Business;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +21,17 @@ class AuthenticationTest extends IntegrationTest {
 
         assertThat(login(business.email().toUpperCase(), TestData.PASSWORD).status()).isEqualTo(200);
         assertThat(login(business.email(), "wrong-password").status()).isEqualTo(401);
+    }
+
+    @Test
+    void loginReturnsTheBusinessAndPermissions() {
+        Business business = testData.createBusiness();
+
+        Response response = login(business.email(), TestData.PASSWORD);
+
+        assertThat(response.data().at("/user/tenantId").asText()).isEqualTo(business.tenantId());
+        assertThat(permissions(response)).contains("invoice:add", "customer:view");
+        assertThat(permissions(login(TestData.SUPER_ADMIN, TestData.PASSWORD))).isEmpty();
     }
 
     @Test
@@ -70,6 +82,12 @@ class AuthenticationTest extends IntegrationTest {
 
     private String loginAndGetRefreshToken(Business business) {
         return login(business.email(), TestData.PASSWORD).text("refreshToken");
+    }
+
+    private List<String> permissions(Response response) {
+        List<String> permissions = new ArrayList<>();
+        response.data().get("permissions").forEach(permission -> permissions.add(permission.asText()));
+        return permissions;
     }
 
     private Response refresh(String token) {

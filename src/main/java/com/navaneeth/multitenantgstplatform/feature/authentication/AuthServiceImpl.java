@@ -63,7 +63,9 @@ public class AuthServiceImpl implements AuthService {
         refreshTokenService.revoke(refreshToken);
     }
 
-    private LoginResponse createResponse(User user) {
+    private LoginResponse createResponse(User found) {
+
+        User user = userRepository.findByIdWithPermissions(found.getId()).orElseThrow();
 
         return LoginResponse.builder()
                 .accessToken(jwtService.generateAccessToken(user))
@@ -77,8 +79,11 @@ public class AuthServiceImpl implements AuthService {
                                 .email(user.getEmail())
                                 .username(user.getUsername())
                                 .active(user.getActive())
+                                .tenantId(user.isPlatformAdmin() ? null : user.getTenant().getId())
+                                .tenantName(user.isPlatformAdmin() ? null : user.getTenant().getName())
                                 .build()
                 )
+                .permissions(user.permissions())
                 .build();
     }
 }
