@@ -35,7 +35,7 @@ public class CustomerServiceImpl implements CustomerService {
     @Transactional
     public CustomerResponse createCustomer(CreateCustomerRequest request) {
 
-        UUID tenantId = getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         Tenant tenant = tenantRepository.findById(tenantId)
                 .orElseThrow(() -> new AppException("Tenant not found", HttpStatus.NOT_FOUND));
@@ -59,7 +59,7 @@ public class CustomerServiceImpl implements CustomerService {
         Pageable pageable = Paging.pageable(page, size, Sort.by("name", "id"));
 
         return PageResponse.of(customerRepository
-                .search(getCurrentTenantId(), Paging.searchPattern(search), pageable)
+                .search(securityContextService.requireTenantId(), Paging.searchPattern(search), pageable)
                 .map(customerMapper::toResponse));
     }
 
@@ -67,7 +67,7 @@ public class CustomerServiceImpl implements CustomerService {
     @Transactional(readOnly = true)
     public CustomerResponse getCustomer(UUID id) {
 
-        UUID tenantId = getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         Customer customer = customerRepository.findByIdAndTenantId(id, tenantId)
                 .orElseThrow(() -> new AppException("Customer not found", HttpStatus.NOT_FOUND));
@@ -79,7 +79,7 @@ public class CustomerServiceImpl implements CustomerService {
     @Transactional
     public CustomerResponse updateCustomer(UUID id, UpdateCustomerRequest request) {
 
-        UUID tenantId = getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         Customer customer = customerRepository.findByIdAndTenantId(id, tenantId)
                 .orElseThrow(() -> new AppException("Customer not found", HttpStatus.NOT_FOUND));
@@ -101,7 +101,7 @@ public class CustomerServiceImpl implements CustomerService {
     @Transactional
     public void deleteCustomer(UUID id) {
 
-        UUID tenantId = getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         Customer customer = customerRepository.findByIdAndTenantId(id, tenantId)
                 .orElseThrow(() -> new AppException("Customer not found", HttpStatus.NOT_FOUND));
@@ -114,13 +114,5 @@ public class CustomerServiceImpl implements CustomerService {
                     "Cannot delete this customer — they have existing invoices on record", HttpStatus.CONFLICT
             );
         }
-    }
-
-    private UUID getCurrentTenantId() {
-        UUID tenantId = securityContextService.getCurrentTenantId();
-        if (tenantId == null) {
-            throw new AppException("No authenticated tenant context", HttpStatus.FORBIDDEN);
-        }
-        return tenantId;
     }
 }

@@ -39,7 +39,7 @@ public class RoleServiceImpl implements RoleService {
     public RoleResponse createRole(CreateRoleRequest request) {
 
         UUID tenantId =
-                securityContextService.getCurrentTenantId();
+                securityContextService.requireTenantId();
         if (roleRepository.existsByTenantIdAndSlug(
                 tenantId,
                 request.slug()
@@ -72,7 +72,7 @@ public class RoleServiceImpl implements RoleService {
     public List<RoleResponse> getRoles() {
 
         UUID tenantId =
-                securityContextService.getCurrentTenantId();
+                securityContextService.requireTenantId();
 
         return roleRepository
                 .findByTenantId(tenantId)
@@ -89,7 +89,7 @@ public class RoleServiceImpl implements RoleService {
     ) {
 
         UUID tenantId =
-                securityContextService.getCurrentTenantId();
+                securityContextService.requireTenantId();
 
         Role role = roleRepository
                 .findByIdAndTenantId(id, tenantId)

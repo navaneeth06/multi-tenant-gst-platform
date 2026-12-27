@@ -41,7 +41,7 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     public ProductResponse createProduct(CreateProductRequest request) {
 
-        UUID tenantId = getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         if (productRepository.existsByTenantIdAndSku(tenantId, request.sku())) {
             throw new AppException("A product with this SKU already exists", HttpStatus.CONFLICT);
@@ -69,7 +69,7 @@ public class ProductServiceImpl implements ProductService {
         Pageable pageable = Paging.pageable(page, size, Sort.by("name", "id"));
 
         return PageResponse.of(productRepository
-                .search(getCurrentTenantId(), Paging.searchPattern(search), activeOnly, pageable)
+                .search(securityContextService.requireTenantId(), Paging.searchPattern(search), activeOnly, pageable)
                 .map(productMapper::toResponse));
     }
 
@@ -77,7 +77,7 @@ public class ProductServiceImpl implements ProductService {
     @Transactional(readOnly = true)
     public ProductResponse getProduct(UUID id) {
 
-        UUID tenantId = getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         Product product = productRepository.findByIdAndTenantId(id, tenantId)
                 .orElseThrow(() -> new AppException("Product not found", HttpStatus.NOT_FOUND));
@@ -89,7 +89,7 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     public ProductResponse updateProduct(UUID id, UpdateProductRequest request) {
 
-        UUID tenantId = getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         Product product = productRepository.findByIdAndTenantId(id, tenantId)
                 .orElseThrow(() -> new AppException("Product not found", HttpStatus.NOT_FOUND));
@@ -122,7 +122,7 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     public void deleteProduct(UUID id) {
 
-        UUID tenantId = getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         Product product = productRepository.findByIdAndTenantId(id, tenantId)
                 .orElseThrow(() -> new AppException("Product not found", HttpStatus.NOT_FOUND));
@@ -150,13 +150,5 @@ public class ProductServiceImpl implements ProductService {
     private Unit resolveUnit(UUID id) {
         return unitRepository.findById(id)
                 .orElseThrow(() -> new AppException("Unit not found", HttpStatus.NOT_FOUND));
-    }
-
-    private UUID getCurrentTenantId() {
-        UUID tenantId = securityContextService.getCurrentTenantId();
-        if (tenantId == null) {
-            throw new AppException("No authenticated tenant context", HttpStatus.FORBIDDEN);
-        }
-        return tenantId;
     }
 }

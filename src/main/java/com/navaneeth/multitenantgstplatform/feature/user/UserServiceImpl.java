@@ -42,7 +42,7 @@ public class UserServiceImpl implements UserService {
     @Transactional(readOnly = true)
     public List<UserResponse> getAllUsers() {
 
-        UUID tenantId = getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         return userRepository.findAllByTenantIdWithDetails(tenantId)
                 .stream()
@@ -54,7 +54,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public UserResponse createUser(CreateUserRequest request) {
 
-        UUID tenantId = getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         requireEmailAvailable(request.getEmail());
 
@@ -81,7 +81,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public UserResponse updateUser(UUID id, UpdateUserRequest request) {
 
-        UUID tenantId = getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         User user = userRepository.findByIdAndTenantId(id, tenantId)
                 .orElseThrow(() -> new AppException("User not found", HttpStatus.NOT_FOUND));
@@ -141,7 +141,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public UserResponse toggleUserStatus(UUID id) {
 
-        UUID tenantId = getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         User user = userRepository.findByIdAndTenantId(id, tenantId)
                 .orElseThrow(() -> new AppException("User not found", HttpStatus.NOT_FOUND));
@@ -155,7 +155,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void grantBranchAccess(UUID userId, UUID branchId) {
 
-        UUID tenantId = getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         User user = userRepository.findByIdAndTenantId(userId, tenantId)
                 .orElseThrow(() -> new AppException("User not found", HttpStatus.NOT_FOUND));
@@ -167,7 +167,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void revokeBranchAccess(UUID userId, UUID branchId) {
 
-        UUID tenantId = getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         userRepository.findByIdAndTenantId(userId, tenantId)
                 .orElseThrow(() -> new AppException("User not found", HttpStatus.NOT_FOUND));
@@ -212,13 +212,5 @@ public class UserServiceImpl implements UserService {
         if (userRepository.existsByEmail(User.normalizeEmail(email))) {
             throw new AppException("Email already in use", HttpStatus.CONFLICT);
         }
-    }
-
-    private UUID getCurrentTenantId() {
-        UUID tenantId = securityContextService.getCurrentTenantId();
-        if (tenantId == null) {
-            throw new AppException("No authenticated tenant context", HttpStatus.FORBIDDEN);
-        }
-        return tenantId;
     }
 }

@@ -73,7 +73,12 @@ public class TestData {
     }
 
     public ApiClient.Response createInvoice(Business business, String branchId, String token, String idempotencyKey) {
-        Map<String, Object> item = Map.of("productId", business.productId(), "quantity", 3);
+        return createInvoice(business, branchId, token, idempotencyKey, "3");
+    }
+
+    public ApiClient.Response createInvoice(Business business, String branchId, String token, String idempotencyKey,
+                                            String quantity) {
+        Map<String, Object> item = Map.of("productId", business.productId(), "quantity", quantity);
         return api.post("/invoices",
                 Map.of("branchId", branchId, "customerId", business.customerId(), "items", List.of(item)),
                 token, idempotencyKey);
