@@ -27,13 +27,7 @@ public class RolePermissionServiceImpl implements RolePermissionService {
     @Transactional(readOnly = true)
     public RolePermissionResponse getPermissions(UUID roleId) {
 
-        Role role = roleRepository.findByIdAndTenantId(roleId, securityContextService.requireTenantId())
-                .orElseThrow(() ->
-                        new AppException(
-                                "Role not found: " + roleId,
-                                HttpStatus.NOT_FOUND
-                        )
-                );
+        Role role = findRole(roleId);
 
         Set<RolePermissionResponse.PermissionItem> permissions =
                 role.getPermissions()
@@ -61,13 +55,7 @@ public class RolePermissionServiceImpl implements RolePermissionService {
             RolePermissionRequest request
     ) {
 
-        Role role = roleRepository.findByIdAndTenantId(roleId, securityContextService.requireTenantId())
-                .orElseThrow(() ->
-                        new AppException(
-                                "Role not found: " + roleId,
-                                HttpStatus.NOT_FOUND
-                        )
-                );
+        Role role = findRole(roleId);
 
         Set<Permission> permissions =
                 new HashSet<>(
@@ -105,5 +93,10 @@ public class RolePermissionServiceImpl implements RolePermissionService {
                 savedRole.getName(),
                 responsePermissions
         );
+    }
+
+    private Role findRole(UUID roleId) {
+        return roleRepository.findByIdAndTenantId(roleId, securityContextService.requireTenantId())
+                .orElseThrow(() -> new AppException("Role not found: " + roleId, HttpStatus.NOT_FOUND));
     }
 }
