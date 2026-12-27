@@ -14,7 +14,7 @@ services:
 
   app:
     build: .
-    command: ["--seed=states"]
+    command: ["--seed=states", "--seed=demo"]
     ports:
       - "8080:8080"
     environment:

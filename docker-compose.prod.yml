@@ -21,7 +21,7 @@ services:
     build: .
     image: gst-platform:latest
     restart: unless-stopped
-    command: [ "--seed=states" ]
+    command: [ "--seed=states", "--seed=demo" ]
     environment:
       DB_URL: jdbc:postgresql://db:5432/gst_platform
       DB_USERNAME: gst
