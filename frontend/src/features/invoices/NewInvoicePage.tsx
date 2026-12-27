@@ -2,33 +2,33 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import Button from '@/components/ui/Button'
 import { inputClass } from '@/components/ui/styles'
-import { useCustomers } from '@/features/customers/api'
-import { useActiveProducts } from '@/features/products/api'
+import type { Customer } from '@/features/customers/api'
+import CustomerSelect from '@/features/customers/CustomerSelect'
+import type { Product } from '@/features/products/api'
+import ProductSelect from '@/features/products/ProductSelect'
 import { formatMoney } from '@/lib/format'
 import { useCreateInvoice, useInvoiceBranches, useInvoicePreview } from './api'
 import InvoiceTotals from './InvoiceTotals'
 
-type Line = { key: string; productId: string; quantity: string }
+type Line = { key: string; product: Product | null; quantity: string }
 
-const newLine = (): Line => ({ key: crypto.randomUUID(), productId: '', quantity: '1' })
+const newLine = (): Line => ({ key: crypto.randomUUID(), product: null, quantity: '1' })
 
 export default function NewInvoicePage() {
   const navigate = useNavigate()
 
   const [branchId, setBranchId] = useState('')
-  const [customerId, setCustomerId] = useState('')
+  const [customer, setCustomer] = useState<Customer | null>(null)
   const [lines, setLines] = useState([newLine()])
   // Sent with every attempt, so a double click or a retry can't create a second invoice.
   const [idempotencyKey] = useState(() => crypto.randomUUID())
 
   const branches = useInvoiceBranches()
-  const customers = useCustomers()
-  const products = useActiveProducts()
 
-  const items = lines
-    .filter((line) => line.productId && Number(line.quantity) > 0)
-    .map((line) => ({ productId: line.productId, quantity: Number(line.quantity) }))
-  const request = branchId && customerId && items.length > 0 ? { branchId, customerId, items } : null
+  const items = lines.flatMap((line) =>
+    line.product && Number(line.quantity) > 0 ? [{ productId: line.product.id, quantity: Number(line.quantity) }] : [],
+  )
+  const request = branchId && customer && items.length > 0 ? { branchId, customerId: customer.id, items } : null
 
   const preview = useInvoicePreview(request)
   const create = useCreateInvoice(idempotencyKey)
@@ -37,8 +37,6 @@ export default function NewInvoicePage() {
     setLines((current) => current.map((line) => (line.key === key ? { ...line, ...change } : line)))
   }
 
-  const loadError = branches.error ?? customers.error ?? products.error
-
   return (
     <div className="max-w-4xl space-y-6">
       <Link to="/invoices" className="text-sm text-slate-600 hover:underline">
@@ -46,7 +44,7 @@ export default function NewInvoicePage() {
       </Link>
       <h1 className="text-xl font-semibold text-slate-900">New invoice</h1>
 
-      {loadError && <p className="text-sm text-red-600">{loadError.message}</p>}
+      {branches.error && <p className="text-sm text-red-600">{branches.error.message}</p>}
 
       <form
         onSubmit={(event) => {
@@ -75,22 +73,12 @@ export default function NewInvoicePage() {
             </select>
           </label>
 
-          <label className="block">
+          <div>
             <span className="text-sm text-slate-700">Customer</span>
-            <select
-              value={customerId}
-              onChange={(e) => setCustomerId(e.target.value)}
-              required
-              className={`mt-1 ${inputClass}`}
-            >
-              <option value="">Select a customer</option>
-              {customers.data?.map((customer) => (
-                <option key={customer.id} value={customer.id}>
-                  {customer.name} ({customer.stateName})
-                </option>
-              ))}
-            </select>
-          </label>
+            <div className="mt-1">
+              <CustomerSelect value={customer} onChange={setCustomer} />
+            </div>
+          </div>
         </div>
 
         <div className="space-y-2">
@@ -101,53 +89,38 @@ export default function NewInvoicePage() {
             <span className="text-right">GST</span>
           </div>
 
-          {lines.map((line) => {
-            const product = products.data?.find((p) => p.id === line.productId)
-            return (
-              <div
-                key={line.key}
-                className="grid grid-cols-[1fr_7rem_2rem] items-center gap-3 sm:grid-cols-[1fr_7rem_9rem_4rem_2rem]"
+          {lines.map((line) => (
+            <div
+              key={line.key}
+              className="grid grid-cols-[1fr_7rem_2rem] items-center gap-3 sm:grid-cols-[1fr_7rem_9rem_4rem_2rem]"
+            >
+              <ProductSelect value={line.product} onChange={(product) => updateLine(line.key, { product })} />
+              <input
+                type="number"
+                min="0.0001"
+                step="any"
+                value={line.quantity}
+                onChange={(e) => updateLine(line.key, { quantity: e.target.value })}
+                aria-label="Quantity"
+                className={inputClass}
+              />
+              <span className="hidden text-right text-sm text-slate-600 sm:block">
+                {line.product && `${formatMoney(line.product.price)} / ${line.product.unitName}`}
+              </span>
+              <span className="hidden text-right text-sm text-slate-600 sm:block">
+                {line.product && `${line.product.gstRatePercent}%`}
+              </span>
+              <button
+                type="button"
+                onClick={() => setLines((current) => current.filter((l) => l.key !== line.key))}
+                disabled={lines.length === 1}
+                aria-label="Remove line"
+                className="text-slate-400 hover:text-red-600 disabled:invisible"
               >
-                <select
-                  value={line.productId}
-                  onChange={(e) => updateLine(line.key, { productId: e.target.value })}
-                  aria-label="Product"
-                  className={inputClass}
-                >
-                  <option value="">Select a product</option>
-                  {products.data?.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="number"
-                  min="0.0001"
-                  step="any"
-                  value={line.quantity}
-                  onChange={(e) => updateLine(line.key, { quantity: e.target.value })}
-                  aria-label="Quantity"
-                  className={inputClass}
-                />
-                <span className="hidden text-right text-sm text-slate-600 sm:block">
-                  {product && `${formatMoney(product.price)} / ${product.unitName}`}
-                </span>
-                <span className="hidden text-right text-sm text-slate-600 sm:block">
-                  {product && `${product.gstRatePercent}%`}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setLines((current) => current.filter((l) => l.key !== line.key))}
-                  disabled={lines.length === 1}
-                  aria-label="Remove line"
-                  className="text-slate-400 hover:text-red-600 disabled:invisible"
-                >
-                  ✕
-                </button>
-              </div>
-            )
-          })}
+                ✕
+              </button>
+            </div>
+          ))}
 
           <button
             type="button"
