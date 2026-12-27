@@ -1,4 +1,4 @@
-import { useAuth } from '../auth/useAuth'
+import { useAuth } from '@/features/auth/useAuth'
 
 export default function DashboardPage() {
   const { user } = useAuth()

@@ -1,21 +1,19 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { api } from '../api/client'
-import { formatMoney } from './format'
+import Button from '@/components/ui/Button'
+import { inputClass } from '@/components/ui/styles'
+import { useCustomers } from '@/features/customers/api'
+import { useActiveProducts } from '@/features/products/api'
+import { formatMoney } from '@/lib/format'
+import { useCreateInvoice, useInvoiceBranches, useInvoicePreview } from './api'
 import InvoiceTotals from './InvoiceTotals'
-import type { Customer, Invoice, InvoiceBranch, Product } from './types'
-import { useDebouncedValue } from './useDebouncedValue'
 
 type Line = { key: string; productId: string; quantity: string }
 
 const newLine = (): Line => ({ key: crypto.randomUUID(), productId: '', quantity: '1' })
 
-const inputClass = 'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-slate-500 focus:outline-none'
-
 export default function NewInvoicePage() {
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
 
   const [branchId, setBranchId] = useState('')
   const [customerId, setCustomerId] = useState('')
@@ -23,37 +21,23 @@ export default function NewInvoicePage() {
   // Sent with every attempt, so a double click or a retry can't create a second invoice.
   const [idempotencyKey] = useState(() => crypto.randomUUID())
 
-  const branches = useQuery({ queryKey: ['invoice-branches'], queryFn: () => api<InvoiceBranch[]>('/invoices/branches') })
-  const customers = useQuery({ queryKey: ['customers'], queryFn: () => api<Customer[]>('/customers') })
-  const products = useQuery({ queryKey: ['products', 'active'], queryFn: () => api<Product[]>('/products?activeOnly=true') })
+  const branches = useInvoiceBranches()
+  const customers = useCustomers()
+  const products = useActiveProducts()
 
   const items = lines
     .filter((line) => line.productId && Number(line.quantity) > 0)
     .map((line) => ({ productId: line.productId, quantity: Number(line.quantity) }))
-  const body = branchId && customerId && items.length > 0 ? JSON.stringify({ branchId, customerId, items }) : null
-  const previewBody = useDebouncedValue(body, 300)
+  const request = branchId && customerId && items.length > 0 ? { branchId, customerId, items } : null
 
-  const preview = useQuery({
-    queryKey: ['invoice-preview', previewBody],
-    queryFn: () => api<Invoice>('/invoices/preview', { method: 'POST', body: previewBody }),
-    enabled: previewBody !== null,
-    placeholderData: keepPreviousData,
-  })
-
-  const create = useMutation({
-    mutationFn: () => api<Invoice>('/invoices', { method: 'POST', body, headers: { 'Idempotency-Key': idempotencyKey } }),
-    onSuccess: (invoice) => {
-      queryClient.invalidateQueries({ queryKey: ['invoices'] })
-      navigate(`/invoices/${invoice.id}`, { replace: true })
-    },
-  })
+  const preview = useInvoicePreview(request)
+  const create = useCreateInvoice(idempotencyKey)
 
   function updateLine(key: string, change: Partial<Line>) {
     setLines((current) => current.map((line) => (line.key === key ? { ...line, ...change } : line)))
   }
 
   const loadError = branches.error ?? customers.error ?? products.error
-  const previewIsCurrent = body !== null && previewBody === body && !preview.isFetching
 
   return (
     <div className="max-w-4xl space-y-6">
@@ -67,14 +51,21 @@ export default function NewInvoicePage() {
       <form
         onSubmit={(event) => {
           event.preventDefault()
-          create.mutate()
+          if (request) {
+            create.mutate(request, { onSuccess: (invoice) => navigate(`/invoices/${invoice.id}`, { replace: true }) })
+          }
         }}
         className="space-y-6"
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="text-sm text-slate-700">Branch</span>
-            <select value={branchId} onChange={(e) => setBranchId(e.target.value)} required className={`mt-1 ${inputClass}`}>
+            <select
+              value={branchId}
+              onChange={(e) => setBranchId(e.target.value)}
+              required
+              className={`mt-1 ${inputClass}`}
+            >
               <option value="">Select a branch</option>
               {branches.data?.map((branch) => (
                 <option key={branch.id} value={branch.id}>
@@ -86,7 +77,12 @@ export default function NewInvoicePage() {
 
           <label className="block">
             <span className="text-sm text-slate-700">Customer</span>
-            <select value={customerId} onChange={(e) => setCustomerId(e.target.value)} required className={`mt-1 ${inputClass}`}>
+            <select
+              value={customerId}
+              onChange={(e) => setCustomerId(e.target.value)}
+              required
+              className={`mt-1 ${inputClass}`}
+            >
               <option value="">Select a customer</option>
               {customers.data?.map((customer) => (
                 <option key={customer.id} value={customer.id}>
@@ -108,7 +104,10 @@ export default function NewInvoicePage() {
           {lines.map((line) => {
             const product = products.data?.find((p) => p.id === line.productId)
             return (
-              <div key={line.key} className="grid grid-cols-[1fr_7rem_2rem] items-center gap-3 sm:grid-cols-[1fr_7rem_9rem_4rem_2rem]">
+              <div
+                key={line.key}
+                className="grid grid-cols-[1fr_7rem_2rem] items-center gap-3 sm:grid-cols-[1fr_7rem_9rem_4rem_2rem]"
+              >
                 <select
                   value={line.productId}
                   onChange={(e) => updateLine(line.key, { productId: e.target.value })}
@@ -134,7 +133,9 @@ export default function NewInvoicePage() {
                 <span className="hidden text-right text-sm text-slate-600 sm:block">
                   {product && `${formatMoney(product.price)} / ${product.unitName}`}
                 </span>
-                <span className="hidden text-right text-sm text-slate-600 sm:block">{product && `${product.gstRatePercent}%`}</span>
+                <span className="hidden text-right text-sm text-slate-600 sm:block">
+                  {product && `${product.gstRatePercent}%`}
+                </span>
                 <button
                   type="button"
                   onClick={() => setLines((current) => current.filter((l) => l.key !== line.key))}
@@ -161,17 +162,13 @@ export default function NewInvoicePage() {
           <div className="space-y-2">
             {create.error && <p className="text-sm text-red-600">{create.error.message}</p>}
             {preview.error && <p className="text-sm text-red-600">{preview.error.message}</p>}
-            <button
-              type="submit"
-              disabled={!previewIsCurrent || create.isPending}
-              className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60"
-            >
+            <Button type="submit" disabled={!preview.isCurrent || create.isPending}>
               {create.isPending ? 'Creating...' : 'Create invoice'}
-            </button>
+            </Button>
           </div>
 
-          <div className={`w-full max-w-xs ${previewIsCurrent ? '' : 'opacity-50'}`}>
-            {preview.data && body ? (
+          <div className={`w-full max-w-xs ${preview.isCurrent ? '' : 'opacity-50'}`}>
+            {preview.data ? (
               <InvoiceTotals invoice={preview.data} />
             ) : (
               <p className="text-sm text-slate-500">Choose a branch, a customer and products to see the totals.</p>

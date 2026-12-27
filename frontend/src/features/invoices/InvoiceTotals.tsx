@@ -1,10 +1,13 @@
-import { formatMoney } from './format'
+import { formatMoney } from '@/lib/format'
 import type { Invoice } from './types'
 
 export default function InvoiceTotals({ invoice }: { invoice: Invoice }) {
   const rows: [string, number][] =
     invoice.taxType === 'INTRA_STATE'
-      ? [['CGST', invoice.totalCgst], ['SGST', invoice.totalSgst]]
+      ? [
+          ['CGST', invoice.totalCgst],
+          ['SGST', invoice.totalSgst],
+        ]
       : [['IGST', invoice.totalIgst]]
 
   return (

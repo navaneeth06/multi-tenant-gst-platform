@@ -39,6 +39,10 @@ export type InvoiceSummary = Pick<
   'id' | 'branchName' | 'customerName' | 'invoiceNumber' | 'invoiceDate' | 'grandTotal' | 'status'
 >
 
+export type InvoiceRequest = {
+  branchId: string
+  customerId: string
+  items: { productId: string; quantity: number }[]
+}
+
 export type InvoiceBranch = { id: string; name: string; gstin: string }
-export type Customer = { id: string; name: string; stateName: string }
-export type Product = { id: string; name: string; price: number; gstRatePercent: number; unitName: string }
