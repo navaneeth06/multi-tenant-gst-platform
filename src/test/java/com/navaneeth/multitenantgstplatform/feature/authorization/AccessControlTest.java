@@ -1,5 +1,6 @@
 package com.navaneeth.multitenantgstplatform.feature.authorization;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.navaneeth.multitenantgstplatform.ApiClient.Response;
 import com.navaneeth.multitenantgstplatform.IntegrationTest;
 import com.navaneeth.multitenantgstplatform.TestData.Business;
@@ -46,10 +47,21 @@ class AccessControlTest extends IntegrationTest {
         testData.createInvoice(business, business.secondBranchId(), business.token());
         String staff = testData.createStaff(business, business.branchId(), "Invoice:view");
 
-        Response invoices = api.get("/invoices", staff);
+        JsonNode invoices = api.get("/invoices", staff).data().get("content");
 
-        assertThat(invoices.data()).hasSize(1);
-        assertThat(invoices.data().get(0).get("branchId").asText()).isEqualTo(business.branchId());
+        assertThat(invoices).hasSize(1);
+        assertThat(invoices.get(0).get("branchId").asText()).isEqualTo(business.branchId());
+    }
+
+    @Test
+    void branchListOnlyShowsTheUsersBranches() {
+        Business business = testData.createBusiness();
+        String staff = testData.createStaff(business, business.branchId(), "Invoice:view");
+
+        Response branches = api.get("/invoices/branches", staff);
+
+        assertThat(branches.data()).hasSize(1);
+        assertThat(branches.data().get(0).get("id").asText()).isEqualTo(business.branchId());
     }
 
     @Test
@@ -72,6 +84,6 @@ class AccessControlTest extends IntegrationTest {
         assertThat(api.get("/branches/" + owner.branchId(), other).status()).isEqualTo(404);
         assertThat(api.get("/roles/" + testData.adminRoleId(owner) + "/permissions", other).status()).isEqualTo(404);
         assertThat(testData.createInvoice(owner, owner.branchId(), other).status()).isEqualTo(404);
-        assertThat(api.get("/invoices", other).data()).isEmpty();
+        assertThat(api.get("/invoices", other).data().get("content")).isEmpty();
     }
 }

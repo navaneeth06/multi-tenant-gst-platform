@@ -67,6 +67,22 @@ class InvoiceNumberingTest extends IntegrationTest {
         assertThat(invoice.text("grandTotal")).isEqualTo("353.97");
     }
 
+    @Test
+    void previewPricesTheInvoiceWithoutSavingIt() {
+        Business business = testData.createBusiness();
+        Map<String, Object> item = Map.of("productId", business.productId(), "quantity", 3);
+        Map<String, Object> request =
+                Map.of("branchId", business.branchId(), "customerId", business.customerId(), "items", List.of(item));
+
+        Response preview = api.post("/invoices/preview", request, business.token());
+        Response invoice = testData.createInvoice(business, business.branchId(), business.token());
+
+        assertThat(preview.status()).isEqualTo(200);
+        assertThat(preview.data().get("invoiceNumber").isNull()).isTrue();
+        assertThat(preview.text("grandTotal")).isEqualTo(invoice.text("grandTotal"));
+        assertThat(numberOf(invoice)).isEqualTo(1);
+    }
+
     private int numberOf(Response invoice) {
         assertThat(invoice.status()).isEqualTo(201);
         String number = invoice.text("invoiceNumber");

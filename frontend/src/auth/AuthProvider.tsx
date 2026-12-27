@@ -1,8 +1,10 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type ReactNode } from 'react'
 import { api, clearSession, getRefreshToken, refreshSession, saveSession, type Session, type User } from '../api/client'
 import { AuthContext } from './useAuth'
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient()
   const [user, setUser] = useState<User | null>(null)
   const [permissions, setPermissions] = useState<string[]>([])
   const [restoring, setRestoring] = useState(() => getRefreshToken() !== null)
@@ -32,6 +34,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   async function logout() {
     const refreshToken = getRefreshToken()
     clearSession()
+    queryClient.clear()
     setUser(null)
     setPermissions([])
     if (refreshToken) {
