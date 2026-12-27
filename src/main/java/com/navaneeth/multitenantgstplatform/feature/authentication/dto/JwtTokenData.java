@@ -4,7 +4,6 @@ import java.util.UUID;
 
 public record JwtTokenData(
         UUID userId,
-        String username,
         UUID tenantId
 ) {
 }

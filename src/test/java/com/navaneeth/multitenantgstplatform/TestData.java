@@ -84,7 +84,7 @@ public class TestData {
 
         String email = unique() + "@test.in";
         create("/users", Map.of(
-                "name", "Staff", "email", email, "username", email, "password", PASSWORD,
+                "name", "Staff", "email", email, "password", PASSWORD,
                 "roleIds", List.of(roleId), "branchIds", List.of(branchId)), business.token());
 
         return login(email);

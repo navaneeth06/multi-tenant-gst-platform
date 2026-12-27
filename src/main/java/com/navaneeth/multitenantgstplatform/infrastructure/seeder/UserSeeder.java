@@ -44,7 +44,6 @@ public class UserSeeder implements CommandLineRunner {
                 User.builder()
                         .name("Super Admin")
                         .email(email)
-                        .username("superadmin")
                         .password(passwordEncoder.encode(password))
                         .build()
         );

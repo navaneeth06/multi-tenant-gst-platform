@@ -90,7 +90,6 @@ public class TenantServiceImpl implements TenantService {
                         .tenant(tenant)
                         .name(admin.name())
                         .email(email)
-                        .username(email)
                         .password(passwordEncoder.encode(admin.password()))
                         .roles(new HashSet<>(Set.of(adminRole)))
                         .build()

@@ -39,7 +39,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         JwtAuthentication principal = new JwtAuthentication(
                 user.getId(),
-                user.getUsername(),
                 user.isPlatformAdmin() ? null : user.getTenant().getId()
         );
 

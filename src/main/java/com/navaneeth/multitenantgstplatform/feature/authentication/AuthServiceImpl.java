@@ -77,7 +77,6 @@ public class AuthServiceImpl implements AuthService {
                                 .id(user.getId())
                                 .name(user.getName())
                                 .email(user.getEmail())
-                                .username(user.getUsername())
                                 .active(user.getActive())
                                 .tenantId(user.isPlatformAdmin() ? null : user.getTenant().getId())
                                 .tenantName(user.isPlatformAdmin() ? null : user.getTenant().getName())

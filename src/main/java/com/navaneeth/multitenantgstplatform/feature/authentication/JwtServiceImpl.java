@@ -42,7 +42,6 @@ public class JwtServiceImpl implements JwtService {
 
         return Jwts.builder()
                 .subject(user.getId().toString())
-                .claim("username", user.getUsername())
                 .claim("tenantId", tenantId)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiry))
@@ -66,12 +65,11 @@ public class JwtServiceImpl implements JwtService {
                     .getPayload();
 
             UUID userId = UUID.fromString(claims.getSubject());
-            String username = claims.get("username", String.class);
 
             String tenantIdClaim = claims.get("tenantId", String.class);
             UUID tenantId = tenantIdClaim != null ? UUID.fromString(tenantIdClaim) : null;
 
-            return new JwtTokenData(userId, username, tenantId);
+            return new JwtTokenData(userId, tenantId);
 
         } catch (Exception e) {
             throw new InvalidTokenException("Invalid or expired token");

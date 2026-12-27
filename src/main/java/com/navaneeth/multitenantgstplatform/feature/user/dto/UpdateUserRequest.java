@@ -15,7 +15,6 @@ import java.util.UUID;
 public class UpdateUserRequest {
 
     private String name;
-    private String username;
     @Email
     @Size(min = 1, max = 255)
     private String email;
