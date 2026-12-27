@@ -2,6 +2,7 @@ package com.navaneeth.multitenantgstplatform.feature.customer;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -13,6 +14,7 @@ public interface CustomerRepository extends JpaRepository<Customer, UUID> {
 
     Optional<Customer> findByIdAndTenantId(UUID id, UUID tenantId);
 
+    @EntityGraph(attributePaths = "state")
     @Query("""
             SELECT c FROM Customer c
             WHERE c.tenant.id = :tenantId
