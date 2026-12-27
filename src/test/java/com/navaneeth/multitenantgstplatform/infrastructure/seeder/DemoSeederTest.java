@@ -45,8 +45,8 @@ class DemoSeederTest extends IntegrationTest {
     void demoUserCanInvoiceButNotManageUsers() {
         Map<String, Object> invoice = Map.of(
                 "branchId", firstId("/invoices/branches"),
-                "customerId", firstId("/customers"),
-                "items", List.of(Map.of("productId", firstId("/products"), "quantity", 1)));
+                "customerId", firstOnPage("/customers"),
+                "items", List.of(Map.of("productId", firstOnPage("/products"), "quantity", 1)));
         Map<String, String> user = Map.of("name", "Someone", "email", "someone@test.in", "password", "Password1");
 
         assertThat(api.post("/invoices/preview", invoice, token).status()).isEqualTo(200);
@@ -56,5 +56,9 @@ class DemoSeederTest extends IntegrationTest {
 
     private String firstId(String path) {
         return api.get(path, token).data().get(0).get("id").asText();
+    }
+
+    private String firstOnPage(String path) {
+        return api.get(path, token).data().get("content").get(0).get("id").asText();
     }
 }
