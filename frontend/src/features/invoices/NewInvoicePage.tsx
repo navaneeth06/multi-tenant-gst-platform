@@ -13,6 +13,9 @@ import InvoiceTotals from './InvoiceTotals'
 
 type Line = { key: string; product: Product | null; quantity: string }
 
+// Shared by the branch/customer row, the headings and the lines, so their columns line up.
+const columns = 'sm:grid-cols-[1fr_7rem_9rem_4rem_2rem]'
+
 const newLine = (): Line => ({ key: crypto.randomUUID(), product: null, quantity: '1' })
 
 export default function NewInvoicePage() {
@@ -56,7 +59,7 @@ export default function NewInvoicePage() {
         }}
         className="space-y-6"
       >
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className={`grid gap-3 ${columns}`}>
           <label className="block">
             <span className="text-sm text-slate-700">Branch</span>
             <div className="mt-1">
@@ -71,7 +74,7 @@ export default function NewInvoicePage() {
             </div>
           </label>
 
-          <div>
+          <div className="sm:col-span-4">
             <span className="text-sm text-slate-700">Customer</span>
             <div className="mt-1">
               <CustomerSelect value={customer} onChange={setCustomer} />
@@ -80,7 +83,7 @@ export default function NewInvoicePage() {
         </div>
 
         <div className="space-y-2">
-          <div className="hidden grid-cols-[1fr_7rem_7rem_5rem_2rem] gap-3 text-sm text-slate-500 sm:grid">
+          <div className={`hidden gap-3 text-sm text-slate-500 sm:grid ${columns}`}>
             <span>Product</span>
             <span>Quantity</span>
             <span className="text-right">Price</span>
@@ -88,10 +91,7 @@ export default function NewInvoicePage() {
           </div>
 
           {lines.map((line) => (
-            <div
-              key={line.key}
-              className="grid grid-cols-[1fr_7rem_2rem] items-center gap-3 sm:grid-cols-[1fr_7rem_9rem_4rem_2rem]"
-            >
+            <div key={line.key} className={`grid grid-cols-[1fr_7rem_2rem] items-center gap-3 ${columns}`}>
               <ProductSelect value={line.product} onChange={(product) => updateLine(line.key, { product })} />
               <input
                 type="number"
