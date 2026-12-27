@@ -3,9 +3,11 @@ package com.navaneeth.multitenantgstplatform.feature.invoice;
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.navaneeth.multitenantgstplatform.common.factory.ApiResponseFactory;
 import com.navaneeth.multitenantgstplatform.common.response.ApiResponse;
+import com.navaneeth.multitenantgstplatform.common.response.PageResponse;
 import com.navaneeth.multitenantgstplatform.feature.invoice.dto.CreateInvoiceRequest;
 import com.navaneeth.multitenantgstplatform.feature.invoice.dto.InvoiceBranchResponse;
 import com.navaneeth.multitenantgstplatform.feature.invoice.dto.InvoiceResponse;
+import com.navaneeth.multitenantgstplatform.feature.invoice.dto.InvoiceSummaryResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -71,12 +73,15 @@ public class InvoiceController {
 
     @PreAuthorize("hasAuthority('invoice:view')")
     @GetMapping
-    public ResponseEntity<ApiResponse<List<InvoiceResponse>>> getInvoices(
-            @RequestParam(required = false) UUID branchId
+    public ResponseEntity<ApiResponse<PageResponse<InvoiceSummaryResponse>>> getInvoices(
+            @RequestParam(required = false) UUID branchId,
+            @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
     ) {
 
-        List<InvoiceResponse> response =
-                invoiceService.getInvoices(branchId);
+        PageResponse<InvoiceSummaryResponse> response =
+                invoiceService.getInvoices(branchId, search, page, size);
 
         return ResponseEntity.ok(
                 apiResponseFactory.success(
