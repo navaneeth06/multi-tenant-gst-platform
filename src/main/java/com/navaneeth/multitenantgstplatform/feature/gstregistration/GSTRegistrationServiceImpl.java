@@ -46,7 +46,7 @@ public class GSTRegistrationServiceImpl implements GSTRegistrationService {
     @Transactional
     public GSTRegistrationResponse createRegistration(CreateGSTRegistrationRequest request) {
 
-        UUID tenantId = securityContextService.getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         gstRegistrationRepository.findByTenantIdAndStateId(tenantId, request.stateId())
                 .ifPresent(existing -> {
@@ -80,7 +80,7 @@ public class GSTRegistrationServiceImpl implements GSTRegistrationService {
     @Override
     public List<GSTRegistrationResponse> getRegistrations() {
 
-        UUID tenantId = securityContextService.getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         return gstRegistrationRepository.findByTenantId(tenantId).stream()
                 .map(gstRegistrationMapper::toResponse)
@@ -90,7 +90,7 @@ public class GSTRegistrationServiceImpl implements GSTRegistrationService {
     @Override
     public GSTRegistrationResponse getRegistration(UUID id) {
 
-        UUID tenantId = securityContextService.getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         GSTRegistration registration = gstRegistrationRepository.findByIdAndTenantId(id, tenantId)
                 .orElseThrow(() -> new AppException("GST registration not found", HttpStatus.NOT_FOUND));
@@ -102,7 +102,7 @@ public class GSTRegistrationServiceImpl implements GSTRegistrationService {
     @Transactional
     public void deactivateRegistration(UUID id) {
 
-        UUID tenantId = securityContextService.getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         GSTRegistration registration = gstRegistrationRepository.findByIdAndTenantId(id, tenantId)
                 .orElseThrow(() -> new AppException("GST registration not found", HttpStatus.NOT_FOUND));

@@ -36,7 +36,7 @@ public class BranchServiceImpl implements BranchService {
     @Transactional
     public BranchResponse createBranch(CreateBranchRequest request) {
 
-        UUID tenantId = getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         if (branchRepository.existsByTenantIdAndName(
                 tenantId,
@@ -90,7 +90,7 @@ public class BranchServiceImpl implements BranchService {
     @Transactional(readOnly = true)
     public List<BranchResponse> getBranches() {
 
-        UUID tenantId = getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         return branchRepository.findByTenantId(tenantId)
                 .stream()
@@ -103,7 +103,7 @@ public class BranchServiceImpl implements BranchService {
     @Transactional(readOnly = true)
     public BranchResponse getBranch(UUID id) {
 
-        UUID tenantId = getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         Branch branch = branchRepository
                 .findByIdAndTenantId(id, tenantId)
@@ -124,7 +124,7 @@ public class BranchServiceImpl implements BranchService {
             UpdateBranchRequest request
     ) {
 
-        UUID tenantId = getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         Branch branch = branchRepository
                 .findByIdAndTenantId(id, tenantId)
@@ -166,7 +166,7 @@ public class BranchServiceImpl implements BranchService {
     @Transactional
     public void deactivateBranch(UUID id) {
 
-        UUID tenantId = getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
 
         Branch branch = branchRepository
                 .findByIdAndTenantId(id, tenantId)
@@ -179,19 +179,5 @@ public class BranchServiceImpl implements BranchService {
         branch.setStatus(Branch.BranchStatus.INACTIVE);
 
         branchRepository.save(branch);
-    }
-
-
-    private UUID getCurrentTenantId() {
-
-        UUID tenantId = securityContextService.getCurrentTenantId();
-
-        if (tenantId == null) {
-            throw new AppException(
-                    "No authenticated tenant context", HttpStatus.FORBIDDEN
-            );
-        }
-
-        return tenantId;
     }
 }

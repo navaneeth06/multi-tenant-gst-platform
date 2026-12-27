@@ -60,7 +60,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Transactional
     public InvoiceResponse createInvoice(CreateInvoiceRequest request, String idempotencyKey) {
 
-        UUID tenantId = getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
         Branch branch = findAccessibleBranch(tenantId, request.branchId());
         String key = normalizeIdempotencyKey(idempotencyKey);
 
@@ -108,7 +108,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Override
     @Transactional(readOnly = true)
     public InvoiceResponse previewInvoice(CreateInvoiceRequest request) {
-        UUID tenantId = getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
         Branch branch = findAccessibleBranch(tenantId, request.branchId());
         return invoiceMapper.toResponse(buildInvoice(tenantId, branch, request));
     }
@@ -262,7 +262,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     @Override
     @Transactional(readOnly = true)
     public InvoiceResponse getInvoice(UUID id) {
-        UUID tenantId = getCurrentTenantId();
+        UUID tenantId = securityContextService.requireTenantId();
         Invoice invoice = invoiceRepository.findByIdAndTenantId(id, tenantId)
                 .orElseThrow(() -> new AppException("Invoice not found", HttpStatus.NOT_FOUND));
         return toAccessibleResponse(invoice);
@@ -276,7 +276,7 @@ public class InvoiceServiceImpl implements InvoiceService {
             requireBranchAccess(branchId);
         }
 
-        Page<Invoice> invoices = invoiceRepository.search(getCurrentTenantId(), securityContextService.getCurrentUserId(),
+        Page<Invoice> invoices = invoiceRepository.search(securityContextService.requireTenantId(), securityContextService.getCurrentUserId(),
                 branchId, Paging.searchPattern(search), pageable);
         return PageResponse.of(invoices.map(invoiceMapper::toSummary));
     }
@@ -300,13 +300,5 @@ public class InvoiceServiceImpl implements InvoiceService {
     private InvoiceResponse toAccessibleResponse(Invoice invoice) {
         requireBranchAccess(invoice.getBranch().getId());
         return invoiceMapper.toResponse(invoice);
-    }
-
-    private UUID getCurrentTenantId() {
-        UUID tenantId = securityContextService.getCurrentTenantId();
-        if (tenantId == null) {
-            throw new AppException("No authenticated tenant context", HttpStatus.FORBIDDEN);
-        }
-        return tenantId;
     }
 }
