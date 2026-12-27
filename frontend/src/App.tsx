@@ -1,9 +1,15 @@
 import { Route, Routes } from 'react-router'
+import RequireAuth from './auth/RequireAuth'
+import HomePage from './pages/HomePage'
+import LoginPage from './pages/LoginPage'
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<h1 className="p-8 text-2xl font-semibold">GST Platform</h1>} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route element={<RequireAuth />}>
+        <Route path="/" element={<HomePage />} />
+      </Route>
     </Routes>
   )
 }
