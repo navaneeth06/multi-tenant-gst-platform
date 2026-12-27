@@ -1,5 +1,9 @@
 package com.navaneeth.multitenantgstplatform.feature.product;
 
+import com.navaneeth.multitenantgstplatform.common.response.PageResponse;
+import com.navaneeth.multitenantgstplatform.common.response.Paging;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import com.navaneeth.multitenantgstplatform.common.exception.AppException;
 import com.navaneeth.multitenantgstplatform.feature.master.gstrate.GSTRate;
@@ -18,9 +22,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -62,22 +64,13 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ProductResponse> getProducts(String search, boolean activeOnly) {
+    public PageResponse<ProductResponse> getProducts(String search, boolean activeOnly, int page, int size) {
 
-        UUID tenantId = getCurrentTenantId();
+        Pageable pageable = Paging.pageable(page, size, Sort.by("name", "id"));
 
-        List<Product> products;
-        if (StringUtils.hasText(search)) {
-            products = productRepository.searchByTenantId(tenantId, search);
-        } else if (activeOnly) {
-            products = productRepository.findByTenantIdAndActiveTrue(tenantId);
-        } else {
-            products = productRepository.findByTenantId(tenantId);
-        }
-
-        return products.stream()
-                .map(productMapper::toResponse)
-                .toList();
+        return PageResponse.of(productRepository
+                .search(getCurrentTenantId(), Paging.searchPattern(search), activeOnly, pageable)
+                .map(productMapper::toResponse));
     }
 
     @Override

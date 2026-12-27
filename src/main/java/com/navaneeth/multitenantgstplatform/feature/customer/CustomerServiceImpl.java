@@ -1,5 +1,9 @@
 package com.navaneeth.multitenantgstplatform.feature.customer;
 
+import com.navaneeth.multitenantgstplatform.common.response.PageResponse;
+import com.navaneeth.multitenantgstplatform.common.response.Paging;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import com.navaneeth.multitenantgstplatform.common.exception.AppException;
 import com.navaneeth.multitenantgstplatform.feature.customer.dto.CreateCustomerRequest;
@@ -14,9 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
 
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -52,17 +54,13 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<CustomerResponse> getCustomers(String search) {
+    public PageResponse<CustomerResponse> getCustomers(String search, int page, int size) {
 
-        UUID tenantId = getCurrentTenantId();
+        Pageable pageable = Paging.pageable(page, size, Sort.by("name", "id"));
 
-        List<Customer> customers = StringUtils.hasText(search)
-                ? customerRepository.searchByTenantId(tenantId, search)
-                : customerRepository.findByTenantId(tenantId);
-
-        return customers.stream()
-                .map(customerMapper::toResponse)
-                .toList();
+        return PageResponse.of(customerRepository
+                .search(getCurrentTenantId(), Paging.searchPattern(search), pageable)
+                .map(customerMapper::toResponse));
     }
 
     @Override

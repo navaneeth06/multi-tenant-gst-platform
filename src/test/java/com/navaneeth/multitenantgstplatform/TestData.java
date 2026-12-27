@@ -42,8 +42,7 @@ public class TestData {
         String token = login(email);
 
         String registrationId = createGstRegistration("29", token);
-        String customerId = create("/customers",
-                Map.of("name", "Customer", "stateId", stateId("29", token)), token);
+        String customerId = createCustomer("Customer", token);
 
         return new Business(
                 tenantId,
@@ -52,13 +51,17 @@ public class TestData {
                 createBranch(registrationId, token),
                 createBranch(registrationId, token),
                 customerId,
-                createProduct(token)
+                createProduct("Product", "SKU-1", token)
         );
     }
 
     public String createGstRegistration(String stateCode, String token) {
         return create("/gst-registrations",
                 Map.of("stateId", stateId(stateCode, token), "gstin", stateCode + "ABCDE1234F1Z5"), token);
+    }
+
+    public String createCustomer(String name, String token) {
+        return create("/customers", Map.of("name", name, "stateId", stateId("29", token)), token);
     }
 
     public String createBranch(String registrationId, String token) {
@@ -106,7 +109,7 @@ public class TestData {
         return api.post("/auth/login", Map.of("email", email, "password", PASSWORD), null).text("accessToken");
     }
 
-    private String createProduct(String token) {
+    public String createProduct(String name, String sku, String token) {
 
         String superAdmin = superAdminToken();
         String rateId = findId("/gst-rates", "ratePercent", "18.0", superAdmin);
@@ -115,8 +118,8 @@ public class TestData {
         }
 
         return create("/products", Map.of(
-                "name", "Product",
-                "sku", "SKU-1",
+                "name", name,
+                "sku", sku,
                 "price", "99.99",
                 "gstRateId", rateId,
                 "hsnCodeId", create("/hsn-codes", Map.of("code", unique(), "gstRateId", rateId), superAdmin),

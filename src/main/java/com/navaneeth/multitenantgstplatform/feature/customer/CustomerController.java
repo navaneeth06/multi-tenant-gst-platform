@@ -1,5 +1,6 @@
 package com.navaneeth.multitenantgstplatform.feature.customer;
 
+import com.navaneeth.multitenantgstplatform.common.response.PageResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
 import com.navaneeth.multitenantgstplatform.common.factory.ApiResponseFactory;
 import com.navaneeth.multitenantgstplatform.common.response.ApiResponse;
@@ -11,7 +12,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -52,12 +52,14 @@ public class CustomerController {
 
     @PreAuthorize("hasAuthority('customer:view')")
     @GetMapping
-    public ResponseEntity<ApiResponse<List<CustomerResponse>>> getCustomers(
-            @RequestParam(required = false) String search
+    public ResponseEntity<ApiResponse<PageResponse<CustomerResponse>>> getCustomers(
+            @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
     ) {
 
-        List<CustomerResponse> response =
-                customerService.getCustomers(search);
+        PageResponse<CustomerResponse> response =
+                customerService.getCustomers(search, page, size);
 
         return ResponseEntity.ok(
                 apiResponseFactory.success(
