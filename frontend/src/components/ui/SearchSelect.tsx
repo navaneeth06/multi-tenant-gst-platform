@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import ChevronDown from './ChevronDown'
 import { inputClass } from './styles'
 
 type Props<T> = {
@@ -95,8 +96,9 @@ export default function SearchSelect<T>({
         }}
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
-        className={inputClass}
+        className={`${inputClass} pr-9`}
       />
+      <ChevronDown />
 
       {open && (
         <ul
