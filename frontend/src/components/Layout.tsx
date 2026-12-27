@@ -1,4 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router'
+import Button from '@/components/ui/Button'
 import { useAuth } from '@/features/auth/useAuth'
 
 const navigation = [
@@ -46,9 +47,9 @@ export default function Layout() {
           <p className="font-medium text-slate-900">{user?.tenantName ?? 'Platform admin'}</p>
           <div className="flex items-center gap-4 text-sm">
             <span className="text-slate-600">{user?.name}</span>
-            <button onClick={signOut} className="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-50">
+            <Button variant="secondary" onClick={signOut}>
               Sign out
-            </button>
+            </Button>
           </div>
         </header>
 

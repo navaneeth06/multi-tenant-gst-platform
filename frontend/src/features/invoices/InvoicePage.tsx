@@ -1,8 +1,10 @@
 import { Link, useParams } from 'react-router'
+import Table, { type Column } from '@/components/ui/Table'
 import { formatDate, formatMoney } from '@/lib/format'
 import { useInvoice } from './api'
 import InvoiceTotals from './InvoiceTotals'
 import StatusBadge from './StatusBadge'
+import type { InvoiceItem } from './types'
 
 export default function InvoicePage() {
   const { id } = useParams()
@@ -52,52 +54,30 @@ export default function InvoicePage() {
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 text-slate-500">
-            <tr>
-              <th className="px-4 py-3 font-medium">Product</th>
-              <th className="px-4 py-3 text-right font-medium">Qty</th>
-              <th className="px-4 py-3 text-right font-medium">Price</th>
-              <th className="px-4 py-3 text-right font-medium">GST</th>
-              <th className="px-4 py-3 text-right font-medium">Taxable</th>
-              {intraState ? (
-                <>
-                  <th className="px-4 py-3 text-right font-medium">CGST</th>
-                  <th className="px-4 py-3 text-right font-medium">SGST</th>
-                </>
-              ) : (
-                <th className="px-4 py-3 text-right font-medium">IGST</th>
-              )}
-              <th className="px-4 py-3 text-right font-medium">Total</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {invoice.items.map((item) => (
-              <tr key={item.id}>
-                <td className="px-4 py-3">{item.productName}</td>
-                <td className="px-4 py-3 text-right">{item.quantity}</td>
-                <td className="px-4 py-3 text-right">{formatMoney(item.unitPrice)}</td>
-                <td className="px-4 py-3 text-right">{item.gstRate}%</td>
-                <td className="px-4 py-3 text-right">{formatMoney(item.lineSubtotal)}</td>
-                {intraState ? (
-                  <>
-                    <td className="px-4 py-3 text-right">{formatMoney(item.lineCgst)}</td>
-                    <td className="px-4 py-3 text-right">{formatMoney(item.lineSgst)}</td>
-                  </>
-                ) : (
-                  <td className="px-4 py-3 text-right">{formatMoney(item.lineIgst)}</td>
-                )}
-                <td className="px-4 py-3 text-right">{formatMoney(item.lineTotal)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Table columns={itemColumns(intraState)} rows={invoice.items} rowKey={(item) => item.id ?? item.productId} />
 
       <div className="ml-auto max-w-xs">
         <InvoiceTotals invoice={invoice} />
       </div>
     </div>
   )
+}
+
+function itemColumns(intraState: boolean): Column<InvoiceItem>[] {
+  const taxColumns: Column<InvoiceItem>[] = intraState
+    ? [
+        { header: 'CGST', cell: (item) => formatMoney(item.lineCgst), align: 'right' },
+        { header: 'SGST', cell: (item) => formatMoney(item.lineSgst), align: 'right' },
+      ]
+    : [{ header: 'IGST', cell: (item) => formatMoney(item.lineIgst), align: 'right' }]
+
+  return [
+    { header: 'Product', cell: (item) => item.productName },
+    { header: 'Qty', cell: (item) => item.quantity, align: 'right' },
+    { header: 'Price', cell: (item) => formatMoney(item.unitPrice), align: 'right' },
+    { header: 'GST', cell: (item) => `${item.gstRate}%`, align: 'right' },
+    { header: 'Taxable', cell: (item) => formatMoney(item.lineSubtotal), align: 'right' },
+    ...taxColumns,
+    { header: 'Total', cell: (item) => formatMoney(item.lineTotal), align: 'right' },
+  ]
 }

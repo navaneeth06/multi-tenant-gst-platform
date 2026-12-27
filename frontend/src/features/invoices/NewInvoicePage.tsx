@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import Button from '@/components/ui/Button'
+import { inputClass } from '@/components/ui/styles'
 import { useCustomers } from '@/features/customers/api'
 import { useActiveProducts } from '@/features/products/api'
 import { formatMoney } from '@/lib/format'
@@ -9,9 +11,6 @@ import InvoiceTotals from './InvoiceTotals'
 type Line = { key: string; productId: string; quantity: string }
 
 const newLine = (): Line => ({ key: crypto.randomUUID(), productId: '', quantity: '1' })
-
-const inputClass =
-  'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-slate-500 focus:outline-none'
 
 export default function NewInvoicePage() {
   const navigate = useNavigate()
@@ -163,13 +162,9 @@ export default function NewInvoicePage() {
           <div className="space-y-2">
             {create.error && <p className="text-sm text-red-600">{create.error.message}</p>}
             {preview.error && <p className="text-sm text-red-600">{preview.error.message}</p>}
-            <button
-              type="submit"
-              disabled={!preview.isCurrent || create.isPending}
-              className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60"
-            >
+            <Button type="submit" disabled={!preview.isCurrent || create.isPending}>
               {create.isPending ? 'Creating...' : 'Create invoice'}
-            </button>
+            </Button>
           </div>
 
           <div className={`w-full max-w-xs ${preview.isCurrent ? '' : 'opacity-50'}`}>
