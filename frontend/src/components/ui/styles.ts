@@ -1,5 +1,5 @@
 export const inputClass =
-  'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-slate-500 focus:outline-none'
+  'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:border-slate-500 focus:outline-none'
 
 const buttonVariants = {
   primary: 'bg-slate-900 px-4 py-2 font-medium text-white hover:bg-slate-800',

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import Button from '@/components/ui/Button'
+import Select from '@/components/ui/Select'
 import { inputClass } from '@/components/ui/styles'
 import type { Customer } from '@/features/customers/api'
 import CustomerSelect from '@/features/customers/CustomerSelect'
@@ -58,19 +59,16 @@ export default function NewInvoicePage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="text-sm text-slate-700">Branch</span>
-            <select
-              value={branchId}
-              onChange={(e) => setBranchId(e.target.value)}
-              required
-              className={`mt-1 ${inputClass}`}
-            >
-              <option value="">Select a branch</option>
-              {branches.data?.map((branch) => (
-                <option key={branch.id} value={branch.id}>
-                  {branch.name} ({branch.gstin})
-                </option>
-              ))}
-            </select>
+            <div className="mt-1">
+              <Select value={branchId} onChange={(e) => setBranchId(e.target.value)} required>
+                <option value="">Select a branch</option>
+                {branches.data?.map((branch) => (
+                  <option key={branch.id} value={branch.id}>
+                    {branch.name} ({branch.gstin})
+                  </option>
+                ))}
+              </Select>
+            </div>
           </label>
 
           <div>
