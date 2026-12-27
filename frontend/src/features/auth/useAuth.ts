@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { User } from '../api/client'
+import type { User } from '@/lib/api'
 
 type AuthContextValue = {
   user: User | null

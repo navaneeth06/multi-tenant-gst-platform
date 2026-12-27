@@ -1,12 +1,12 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { api, type Page } from '../api/client'
-import { useAuth } from '../auth/useAuth'
-import { formatDate, formatMoney } from './format'
+import { api, type Page } from '@/lib/api'
+import { useAuth } from '@/features/auth/useAuth'
+import { formatDate, formatMoney } from '@/lib/format'
 import StatusBadge from './StatusBadge'
 import type { InvoiceSummary } from './types'
-import { useDebouncedValue } from './useDebouncedValue'
+import { useDebouncedValue } from '@/lib/useDebouncedValue'
 
 const PAGE_SIZE = 20
 

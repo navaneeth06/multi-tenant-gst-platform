@@ -1,11 +1,11 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { api } from '../api/client'
-import { formatMoney } from './format'
+import { api } from '@/lib/api'
+import { formatMoney } from '@/lib/format'
 import InvoiceTotals from './InvoiceTotals'
 import type { Customer, Invoice, InvoiceBranch, Product } from './types'
-import { useDebouncedValue } from './useDebouncedValue'
+import { useDebouncedValue } from '@/lib/useDebouncedValue'
 
 type Line = { key: string; productId: string; quantity: string }
 

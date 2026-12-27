@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router'
-import { useAuth } from '../auth/useAuth'
+import { useAuth } from '@/features/auth/useAuth'
 
 const navigation = [
   { to: '/', label: 'Dashboard' },

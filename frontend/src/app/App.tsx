@@ -1,12 +1,12 @@
 import { Route, Routes } from 'react-router'
-import RequireAuth from './auth/RequireAuth'
-import Layout from './components/Layout'
-import InvoicePage from './invoices/InvoicePage'
-import InvoicesPage from './invoices/InvoicesPage'
-import NewInvoicePage from './invoices/NewInvoicePage'
-import DashboardPage from './pages/DashboardPage'
-import LoginPage from './pages/LoginPage'
-import NotFoundPage from './pages/NotFoundPage'
+import RequireAuth from '@/features/auth/RequireAuth'
+import Layout from '@/components/Layout'
+import InvoicePage from '@/features/invoices/InvoicePage'
+import InvoicesPage from '@/features/invoices/InvoicesPage'
+import NewInvoicePage from '@/features/invoices/NewInvoicePage'
+import DashboardPage from '@/features/dashboard/DashboardPage'
+import LoginPage from '@/features/auth/LoginPage'
+import NotFoundPage from './NotFoundPage'
 
 export default function App() {
   return (

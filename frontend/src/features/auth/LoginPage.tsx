@@ -1,7 +1,7 @@
 import { useActionState } from 'react'
 import { Navigate, useLocation } from 'react-router'
-import { ApiError } from '../api/client'
-import { useAuth } from '../auth/useAuth'
+import { ApiError } from '@/lib/api'
+import { useAuth } from './useAuth'
 
 export default function LoginPage() {
   const { user, login } = useAuth()

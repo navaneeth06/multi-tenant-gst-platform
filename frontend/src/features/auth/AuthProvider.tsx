@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type ReactNode } from 'react'
-import { api, clearSession, getRefreshToken, refreshSession, saveSession, type Session, type User } from '../api/client'
+import { api, clearSession, getRefreshToken, refreshSession, saveSession, type Session, type User } from '@/lib/api'
 import { AuthContext } from './useAuth'
 
 export default function AuthProvider({ children }: { children: ReactNode }) {

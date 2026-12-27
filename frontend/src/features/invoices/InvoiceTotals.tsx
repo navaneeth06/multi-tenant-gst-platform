@@ -1,4 +1,4 @@
-import { formatMoney } from './format'
+import { formatMoney } from '@/lib/format'
 import type { Invoice } from './types'
 
 export default function InvoiceTotals({ invoice }: { invoice: Invoice }) {
