@@ -1,19 +1,12 @@
-import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
-import { api } from '@/lib/api'
 import { formatDate, formatMoney } from '@/lib/format'
+import { useInvoice } from './api'
 import InvoiceTotals from './InvoiceTotals'
 import StatusBadge from './StatusBadge'
-import type { Invoice } from './types'
 
 export default function InvoicePage() {
   const { id } = useParams()
-  const { data: invoice, error } = useQuery({
-    queryKey: ['invoices', id],
-    queryFn: () => api<Invoice>(`/invoices/${id}`),
-    // The outbox worker registers new invoices in the background.
-    refetchInterval: (query) => (query.state.data?.status === 'PENDING_IRN' ? 3000 : false),
-  })
+  const { data: invoice, error } = useInvoice(id!)
 
   if (error) {
     return <p className="text-sm text-red-600">{error.message}</p>

@@ -1,11 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { api } from '@/lib/api'
+import { useCustomers } from '@/features/customers/api'
+import { useActiveProducts } from '@/features/products/api'
 import { formatMoney } from '@/lib/format'
+import { useCreateInvoice, useInvoiceBranches, useInvoicePreview } from './api'
 import InvoiceTotals from './InvoiceTotals'
-import type { Customer, Invoice, InvoiceBranch, Product } from './types'
-import { useDebouncedValue } from '@/lib/useDebouncedValue'
 
 type Line = { key: string; productId: string; quantity: string }
 
@@ -16,7 +15,6 @@ const inputClass =
 
 export default function NewInvoicePage() {
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
 
   const [branchId, setBranchId] = useState('')
   const [customerId, setCustomerId] = useState('')
@@ -24,44 +22,23 @@ export default function NewInvoicePage() {
   // Sent with every attempt, so a double click or a retry can't create a second invoice.
   const [idempotencyKey] = useState(() => crypto.randomUUID())
 
-  const branches = useQuery({
-    queryKey: ['invoice-branches'],
-    queryFn: () => api<InvoiceBranch[]>('/invoices/branches'),
-  })
-  const customers = useQuery({ queryKey: ['customers'], queryFn: () => api<Customer[]>('/customers') })
-  const products = useQuery({
-    queryKey: ['products', 'active'],
-    queryFn: () => api<Product[]>('/products?activeOnly=true'),
-  })
+  const branches = useInvoiceBranches()
+  const customers = useCustomers()
+  const products = useActiveProducts()
 
   const items = lines
     .filter((line) => line.productId && Number(line.quantity) > 0)
     .map((line) => ({ productId: line.productId, quantity: Number(line.quantity) }))
-  const body = branchId && customerId && items.length > 0 ? JSON.stringify({ branchId, customerId, items }) : null
-  const previewBody = useDebouncedValue(body, 300)
+  const request = branchId && customerId && items.length > 0 ? { branchId, customerId, items } : null
 
-  const preview = useQuery({
-    queryKey: ['invoice-preview', previewBody],
-    queryFn: () => api<Invoice>('/invoices/preview', { method: 'POST', body: previewBody }),
-    enabled: previewBody !== null,
-    placeholderData: keepPreviousData,
-  })
-
-  const create = useMutation({
-    mutationFn: () =>
-      api<Invoice>('/invoices', { method: 'POST', body, headers: { 'Idempotency-Key': idempotencyKey } }),
-    onSuccess: (invoice) => {
-      queryClient.invalidateQueries({ queryKey: ['invoices'] })
-      navigate(`/invoices/${invoice.id}`, { replace: true })
-    },
-  })
+  const preview = useInvoicePreview(request)
+  const create = useCreateInvoice(idempotencyKey)
 
   function updateLine(key: string, change: Partial<Line>) {
     setLines((current) => current.map((line) => (line.key === key ? { ...line, ...change } : line)))
   }
 
   const loadError = branches.error ?? customers.error ?? products.error
-  const previewIsCurrent = body !== null && previewBody === body && !preview.isFetching
 
   return (
     <div className="max-w-4xl space-y-6">
@@ -75,7 +52,9 @@ export default function NewInvoicePage() {
       <form
         onSubmit={(event) => {
           event.preventDefault()
-          create.mutate()
+          if (request) {
+            create.mutate(request, { onSuccess: (invoice) => navigate(`/invoices/${invoice.id}`, { replace: true }) })
+          }
         }}
         className="space-y-6"
       >
@@ -186,15 +165,15 @@ export default function NewInvoicePage() {
             {preview.error && <p className="text-sm text-red-600">{preview.error.message}</p>}
             <button
               type="submit"
-              disabled={!previewIsCurrent || create.isPending}
+              disabled={!preview.isCurrent || create.isPending}
               className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60"
             >
               {create.isPending ? 'Creating...' : 'Create invoice'}
             </button>
           </div>
 
-          <div className={`w-full max-w-xs ${previewIsCurrent ? '' : 'opacity-50'}`}>
-            {preview.data && body ? (
+          <div className={`w-full max-w-xs ${preview.isCurrent ? '' : 'opacity-50'}`}>
+            {preview.data ? (
               <InvoiceTotals invoice={preview.data} />
             ) : (
               <p className="text-sm text-slate-500">Choose a branch, a customer and products to see the totals.</p>

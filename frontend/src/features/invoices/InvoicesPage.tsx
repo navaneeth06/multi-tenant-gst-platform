@@ -1,14 +1,10 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { api, type Page } from '@/lib/api'
 import { useAuth } from '@/features/auth/useAuth'
 import { formatDate, formatMoney } from '@/lib/format'
-import StatusBadge from './StatusBadge'
-import type { InvoiceSummary } from './types'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
-
-const PAGE_SIZE = 20
+import { PAGE_SIZE, useInvoices } from './api'
+import StatusBadge from './StatusBadge'
 
 export default function InvoicesPage() {
   const { can } = useAuth()
@@ -25,16 +21,7 @@ export default function InvoicesPage() {
     }
   }, [typed, search, setParams])
 
-  const query = new URLSearchParams({ page: String(page - 1), size: String(PAGE_SIZE) })
-  if (search) {
-    query.set('search', search)
-  }
-
-  const invoices = useQuery({
-    queryKey: ['invoices', search, page],
-    queryFn: () => api<Page<InvoiceSummary>>(`/invoices?${query}`),
-    placeholderData: keepPreviousData,
-  })
+  const invoices = useInvoices(search, page)
   const data = invoices.data
 
   function pageLink(target: number) {
