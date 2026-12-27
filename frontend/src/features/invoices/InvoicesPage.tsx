@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import Pagination from '@/components/ui/Pagination'
 import Table, { type Column } from '@/components/ui/Table'
 import { buttonClass, inputClass } from '@/components/ui/styles'
@@ -15,7 +15,7 @@ const columns: Column<InvoiceSummary>[] = [
   {
     header: 'Number',
     cell: (invoice) => (
-      <Link to={`/invoices/${invoice.id}`} className="font-medium text-slate-900 hover:underline">
+      <Link to={`/invoices/${invoice.id}`} className="font-medium text-blue-700 hover:underline">
         {invoice.invoiceNumber}
       </Link>
     ),
@@ -29,6 +29,7 @@ const columns: Column<InvoiceSummary>[] = [
 
 export default function InvoicesPage() {
   const { can } = useAuth()
+  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const search = params.get('search') ?? ''
   const page = Math.max(Number(params.get('page')) || 1, 1)
@@ -97,7 +98,12 @@ export default function InvoicesPage() {
 
       {data && data.content.length > 0 && (
         <>
-          <Table columns={columns} rows={data.content} rowKey={(invoice) => invoice.id!} />
+          <Table
+            columns={columns}
+            rows={data.content}
+            rowKey={(invoice) => invoice.id!}
+            onRowClick={(invoice) => navigate(`/invoices/${invoice.id}`)}
+          />
 
           <Pagination
             page={page}
