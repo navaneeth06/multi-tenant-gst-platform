@@ -53,6 +53,17 @@ class AccessControlTest extends IntegrationTest {
     }
 
     @Test
+    void branchListOnlyShowsTheUsersBranches() {
+        Business business = testData.createBusiness();
+        String staff = testData.createStaff(business, business.branchId(), "Invoice:view");
+
+        Response branches = api.get("/invoices/branches", staff);
+
+        assertThat(branches.data()).hasSize(1);
+        assertThat(branches.data().get(0).get("id").asText()).isEqualTo(business.branchId());
+    }
+
+    @Test
     void onlyPlatformAdminManagesTenantsAndSharedData() {
         Business business = testData.createBusiness();
 

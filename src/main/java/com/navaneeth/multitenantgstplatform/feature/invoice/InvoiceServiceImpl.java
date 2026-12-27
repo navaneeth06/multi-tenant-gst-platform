@@ -11,8 +11,8 @@ import com.navaneeth.multitenantgstplatform.feature.customer.Customer;
 import com.navaneeth.multitenantgstplatform.feature.customer.CustomerRepository;
 import com.navaneeth.multitenantgstplatform.feature.einvoice.OutboxEvent;
 import com.navaneeth.multitenantgstplatform.feature.einvoice.OutboxEventRepository;
-import com.navaneeth.multitenantgstplatform.feature.gstregistration.GSTRegistration;
 import com.navaneeth.multitenantgstplatform.feature.invoice.dto.CreateInvoiceRequest;
+import com.navaneeth.multitenantgstplatform.feature.invoice.dto.InvoiceBranchResponse;
 import com.navaneeth.multitenantgstplatform.feature.invoice.dto.InvoiceResponse;
 import com.navaneeth.multitenantgstplatform.feature.product.Product;
 import com.navaneeth.multitenantgstplatform.feature.product.ProductRepository;
@@ -54,11 +54,7 @@ public class InvoiceServiceImpl implements InvoiceService {
     public InvoiceResponse createInvoice(CreateInvoiceRequest request, String idempotencyKey) {
 
         UUID tenantId = getCurrentTenantId();
-
-        Branch branch = branchRepository.findByIdAndTenantId(request.branchId(), tenantId)
-                .orElseThrow(() -> new AppException("Branch not found for this tenant", HttpStatus.NOT_FOUND));
-        requireBranchAccess(branch.getId());
-
+        Branch branch = findAccessibleBranch(tenantId, request.branchId());
         String key = normalizeIdempotencyKey(idempotencyKey);
 
         // Fast path for retries; re-checked below once the counter is locked.
@@ -67,18 +63,70 @@ public class InvoiceServiceImpl implements InvoiceService {
             return toAccessibleResponse(existing.get());
         }
 
-        Customer customer = customerRepository.findByIdAndTenantId(request.customerId(), tenantId)
-                .orElseThrow(() -> new AppException("Customer not found for this tenant", HttpStatus.NOT_FOUND));
+        Invoice invoice = buildInvoice(tenantId, branch, request);
 
         User createdBy = userRepository.findById(securityContextService.getCurrentUserId())
                 .orElseThrow(() -> new AppException("Authenticated user not found", HttpStatus.UNAUTHORIZED));
+
+        LocalDate invoiceDate = LocalDate.now(INDIA);
+        String financialYear = resolveFinancialYear(invoiceDate);
+        GstInvoiceCounter counter = lockCounter(branch.getGstRegistration().getId(), financialYear);
+
+        // A duplicate request running in parallel waits on the lock above, so
+        // by now the original invoice is committed and visible: return it
+        // before using up a number.
+        existing = findByIdempotencyKey(tenantId, key);
+        if (existing.isPresent()) {
+            return toAccessibleResponse(existing.get());
+        }
+
+        int nextNumber = counter.getLastInvoiceNumber() + 1;
+        counter.setLastInvoiceNumber(nextNumber);
+
+        invoice.setInvoiceNumber("INV-%s-%04d".formatted(financialYear.substring(0, 4), nextNumber));
+        invoice.setFinancialYear(financialYear);
+        invoice.setInvoiceDate(invoiceDate);
+        invoice.setStatus(Invoice.InvoiceStatus.PENDING_IRN);
+        invoice.setIdempotencyKey(key);
+        invoice.setCreatedBy(createdBy);
+
+        Invoice saved = invoiceRepository.saveAndFlush(invoice);   // cascades items; flush fills createdAt
+
+        // Same transaction as the invoice, so every saved invoice is registered by OutboxWorker.
+        outboxEventRepository.save(OutboxEvent.invoiceCreated(saved.getId()));
+
+        return invoiceMapper.toResponse(saved);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public InvoiceResponse previewInvoice(CreateInvoiceRequest request) {
+        UUID tenantId = getCurrentTenantId();
+        Branch branch = findAccessibleBranch(tenantId, request.branchId());
+        return invoiceMapper.toResponse(buildInvoice(tenantId, branch, request));
+    }
+
+    private Branch findAccessibleBranch(UUID tenantId, UUID branchId) {
+        Branch branch = branchRepository.findByIdAndTenantId(branchId, tenantId)
+                .orElseThrow(() -> new AppException("Branch not found for this tenant", HttpStatus.NOT_FOUND));
+        requireBranchAccess(branch.getId());
+        return branch;
+    }
+
+    /**
+     * Prices the invoice without saving it. Price and GST rate are copied from
+     * the product, so later product changes don't alter the invoice.
+     */
+    private Invoice buildInvoice(UUID tenantId, Branch branch, CreateInvoiceRequest request) {
+
+        Customer customer = customerRepository.findByIdAndTenantId(request.customerId(), tenantId)
+                .orElseThrow(() -> new AppException("Customer not found for this tenant", HttpStatus.NOT_FOUND));
 
         Invoice.TaxType taxType = taxCalculationService.determineTaxType(
                 customer.getState().getId(),
                 branch.getGstRegistration().getState().getId()
         );
 
-        // --- Build line items first (pure computation, no DB writes yet) ---
         List<InvoiceItem> invoiceItems = new ArrayList<>();
         List<TaxCalculationService.LineItemTax> lineTaxes = new ArrayList<>();
 
@@ -94,74 +142,39 @@ public class InvoiceServiceImpl implements InvoiceService {
                     taxType
             );
 
-            InvoiceItem invoiceItem = InvoiceItem.builder()
+            invoiceItems.add(InvoiceItem.builder()
                     .product(product)
                     .quantity(itemRequest.quantity())
-                    .unitPrice(product.getPrice())              // snapshotted
-                    .gstRate(product.getGstRate().getRatePercent())  // snapshotted
+                    .unitPrice(product.getPrice())
+                    .gstRate(product.getGstRate().getRatePercent())
                     .lineSubtotal(lineTax.lineSubtotal())
                     .lineCgst(lineTax.lineCgst())
                     .lineSgst(lineTax.lineSgst())
                     .lineIgst(lineTax.lineIgst())
                     .lineTotal(lineTax.lineTotal())
-                    .build();
-
-            invoiceItems.add(invoiceItem);
+                    .build());
             lineTaxes.add(lineTax);
         }
 
         TaxCalculationService.InvoiceTax invoiceTax =
                 taxCalculationService.calculateInvoiceTotals(lineTaxes, taxType);
 
-        // --- THE CENTERPIECE: lock the counter, get the next number,
-        //     all inside this one transaction ---
-        LocalDate invoiceDate = LocalDate.now(INDIA);
-        String financialYear = resolveFinancialYear(invoiceDate);
-        GSTRegistration gstRegistration = branch.getGstRegistration();
-        GstInvoiceCounter counter = lockCounter(gstRegistration.getId(), financialYear);
-
-        // A duplicate request running in parallel waits on the lock above, so
-        // by now the original invoice is committed and visible: return it
-        // before using up a number.
-        existing = findByIdempotencyKey(tenantId, key);
-        if (existing.isPresent()) {
-            return toAccessibleResponse(existing.get());
-        }
-
-        int nextNumber = counter.getLastInvoiceNumber() + 1;
-        counter.setLastInvoiceNumber(nextNumber);
-        String invoiceNumber = "INV-%s-%04d".formatted(financialYear.substring(0, 4), nextNumber);
-
         Invoice invoice = Invoice.builder()
                 .tenant(branch.getTenant())
                 .branch(branch)
-                .gstRegistration(gstRegistration)
+                .gstRegistration(branch.getGstRegistration())
                 .customer(customer)
-                .invoiceNumber(invoiceNumber)
-                .financialYear(financialYear)
-                .invoiceDate(invoiceDate)
                 .taxType(taxType)
                 .subtotal(invoiceTax.subtotal())
                 .totalCgst(invoiceTax.totalCgst())
                 .totalSgst(invoiceTax.totalSgst())
                 .totalIgst(invoiceTax.totalIgst())
                 .grandTotal(invoiceTax.grandTotal())
-                .status(Invoice.InvoiceStatus.PENDING_IRN)
-                .idempotencyKey(key)
-                .createdBy(createdBy)
                 .build();
 
         invoiceItems.forEach(item -> item.setInvoice(invoice));
         invoice.setItems(invoiceItems);
-
-        Invoice saved = invoiceRepository.saveAndFlush(invoice);   // cascades items; flush fills createdAt
-
-        // Same transaction as the invoice, so every saved invoice is registered by OutboxWorker.
-        outboxEventRepository.save(OutboxEvent.invoiceCreated(saved.getId()));
-
-        // TODO: insert audit_logs row here (Module 12) — same transaction
-
-        return invoiceMapper.toResponse(saved);
+        return invoice;
     }
 
     /**
@@ -223,6 +236,16 @@ public class InvoiceServiceImpl implements InvoiceService {
                 : invoiceRepository.findByTenantIdAndAccessibleTo(
                         tenantId, securityContextService.getCurrentUserId());
         return invoices.stream().map(invoiceMapper::toResponse).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<InvoiceBranchResponse> getBranches() {
+        return userBranchAccessService.branchesOf(securityContextService.getCurrentUserId()).stream()
+                .filter(branch -> branch.getStatus() == Branch.BranchStatus.ACTIVE)
+                .map(branch -> new InvoiceBranchResponse(
+                        branch.getId(), branch.getName(), branch.getGstRegistration().getGstin()))
+                .toList();
     }
 
     private void requireBranchAccess(UUID branchId) {

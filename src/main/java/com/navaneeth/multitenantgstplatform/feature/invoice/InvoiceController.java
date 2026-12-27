@@ -4,6 +4,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import com.navaneeth.multitenantgstplatform.common.factory.ApiResponseFactory;
 import com.navaneeth.multitenantgstplatform.common.response.ApiResponse;
 import com.navaneeth.multitenantgstplatform.feature.invoice.dto.CreateInvoiceRequest;
+import com.navaneeth.multitenantgstplatform.feature.invoice.dto.InvoiceBranchResponse;
 import com.navaneeth.multitenantgstplatform.feature.invoice.dto.InvoiceResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -49,6 +50,24 @@ public class InvoiceController {
                 );
     }
 
+
+    @PreAuthorize("hasAuthority('invoice:add')")
+    @PostMapping("/preview")
+    public ResponseEntity<ApiResponse<InvoiceResponse>> previewInvoice(
+            @Valid @RequestBody CreateInvoiceRequest request
+    ) {
+        return ResponseEntity.ok(
+                apiResponseFactory.success(invoiceService.previewInvoice(request), "Invoice preview")
+        );
+    }
+
+    @PreAuthorize("hasAuthority('invoice:view')")
+    @GetMapping("/branches")
+    public ResponseEntity<ApiResponse<List<InvoiceBranchResponse>>> getBranches() {
+        return ResponseEntity.ok(
+                apiResponseFactory.success(invoiceService.getBranches(), "Branches retrieved successfully")
+        );
+    }
 
     @PreAuthorize("hasAuthority('invoice:view')")
     @GetMapping
