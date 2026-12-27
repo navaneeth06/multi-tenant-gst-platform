@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { User } from '@/lib/api'
 
-type AuthContextValue = {
+export type AuthContextValue = {
   user: User | null
   restoring: boolean
   can: (permission: string) => boolean
