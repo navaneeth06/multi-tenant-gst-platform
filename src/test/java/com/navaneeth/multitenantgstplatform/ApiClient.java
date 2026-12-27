@@ -42,6 +42,10 @@ public class ApiClient {
         return send(HttpMethod.PATCH, path, body, token, null);
     }
 
+    public Response delete(String path, String token) {
+        return send(HttpMethod.DELETE, path, null, token, null);
+    }
+
     private Response send(HttpMethod method, String path, Object body, String token, String idempotencyKey) {
 
         HttpHeaders headers = new HttpHeaders();

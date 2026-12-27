@@ -125,6 +125,10 @@ public class InvoiceServiceImpl implements InvoiceService {
      */
     private Invoice buildInvoice(UUID tenantId, Branch branch, CreateInvoiceRequest request) {
 
+        if (branch.getStatus() != Branch.BranchStatus.ACTIVE) {
+            throw new AppException("Branch is inactive", HttpStatus.BAD_REQUEST);
+        }
+
         Customer customer = customerRepository.findByIdAndTenantId(request.customerId(), tenantId)
                 .orElseThrow(() -> new AppException("Customer not found for this tenant", HttpStatus.NOT_FOUND));
 
@@ -140,6 +144,9 @@ public class InvoiceServiceImpl implements InvoiceService {
 
             Product product = productRepository.findByIdAndTenantId(itemRequest.productId(), tenantId)
                     .orElseThrow(() -> new AppException("Product not found for this tenant", HttpStatus.NOT_FOUND));
+            if (!product.isActive()) {
+                throw new AppException("Product " + product.getName() + " is inactive", HttpStatus.BAD_REQUEST);
+            }
 
             TaxCalculationService.LineItemTax lineTax = taxCalculationService.calculateLineItem(
                     itemRequest.quantity(),
