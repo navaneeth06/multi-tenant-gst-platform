@@ -24,4 +24,21 @@ describe('LoginPage', () => {
     expect(await screen.findByText('Invalid email or password')).toBeInTheDocument()
     expect(screen.getByLabelText('Email')).toHaveValue('asha@abc.test')
   })
+
+  it('signs in with the demo account', async () => {
+    const fetch = vi.fn(
+      async () => new Response(JSON.stringify({ message: 'Invalid email or password' }), { status: 401 }),
+    )
+    vi.stubGlobal('fetch', fetch)
+    render(
+      <MemoryRouter>
+        <LoginPage />
+      </MemoryRouter>,
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Use demo account' }))
+
+    const [, init] = fetch.mock.calls[0] as unknown as [string, RequestInit]
+    expect(JSON.parse(String(init.body))).toEqual({ email: 'demo@example.com', password: 'Demo@1234' })
+  })
 })
