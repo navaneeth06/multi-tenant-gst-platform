@@ -4,6 +4,7 @@ import { AuthContext } from './useAuth'
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
+  const [permissions, setPermissions] = useState<string[]>([])
   const [restoring, setRestoring] = useState(() => getRefreshToken() !== null)
 
   useEffect(() => {
@@ -12,6 +13,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     }
     refreshSession().then((session) => {
       setUser(session?.user ?? null)
+      setPermissions(session?.permissions ?? [])
       setRestoring(false)
     })
   }, [restoring])
@@ -24,16 +26,22 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     )
     saveSession(session)
     setUser(session.user)
+    setPermissions(session.permissions)
   }
 
   async function logout() {
     const refreshToken = getRefreshToken()
     clearSession()
     setUser(null)
+    setPermissions([])
     if (refreshToken) {
       await api('/auth/logout', { method: 'POST', body: JSON.stringify({ refreshToken }) }, false).catch(() => {})
     }
   }
 
-  return <AuthContext value={{ user, restoring, login, logout }}>{children}</AuthContext>
+  function can(permission: string) {
+    return permissions.includes(permission)
+  }
+
+  return <AuthContext value={{ user, restoring, can, login, logout }}>{children}</AuthContext>
 }

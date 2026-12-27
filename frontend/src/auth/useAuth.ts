@@ -4,6 +4,7 @@ import type { User } from '../api/client'
 type AuthContextValue = {
   user: User | null
   restoring: boolean
+  can: (permission: string) => boolean
   login: (email: string, password: string) => Promise<void>
   logout: () => Promise<void>
 }

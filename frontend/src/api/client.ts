@@ -10,6 +10,7 @@ export type Session = {
   accessToken: string
   refreshToken: string
   user: User
+  permissions: string[]
 }
 
 export class ApiError extends Error {
