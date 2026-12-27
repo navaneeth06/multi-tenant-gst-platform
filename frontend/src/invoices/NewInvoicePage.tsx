@@ -11,7 +11,8 @@ type Line = { key: string; productId: string; quantity: string }
 
 const newLine = (): Line => ({ key: crypto.randomUUID(), productId: '', quantity: '1' })
 
-const inputClass = 'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-slate-500 focus:outline-none'
+const inputClass =
+  'w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-slate-500 focus:outline-none'
 
 export default function NewInvoicePage() {
   const navigate = useNavigate()
@@ -23,9 +24,15 @@ export default function NewInvoicePage() {
   // Sent with every attempt, so a double click or a retry can't create a second invoice.
   const [idempotencyKey] = useState(() => crypto.randomUUID())
 
-  const branches = useQuery({ queryKey: ['invoice-branches'], queryFn: () => api<InvoiceBranch[]>('/invoices/branches') })
+  const branches = useQuery({
+    queryKey: ['invoice-branches'],
+    queryFn: () => api<InvoiceBranch[]>('/invoices/branches'),
+  })
   const customers = useQuery({ queryKey: ['customers'], queryFn: () => api<Customer[]>('/customers') })
-  const products = useQuery({ queryKey: ['products', 'active'], queryFn: () => api<Product[]>('/products?activeOnly=true') })
+  const products = useQuery({
+    queryKey: ['products', 'active'],
+    queryFn: () => api<Product[]>('/products?activeOnly=true'),
+  })
 
   const items = lines
     .filter((line) => line.productId && Number(line.quantity) > 0)
@@ -41,7 +48,8 @@ export default function NewInvoicePage() {
   })
 
   const create = useMutation({
-    mutationFn: () => api<Invoice>('/invoices', { method: 'POST', body, headers: { 'Idempotency-Key': idempotencyKey } }),
+    mutationFn: () =>
+      api<Invoice>('/invoices', { method: 'POST', body, headers: { 'Idempotency-Key': idempotencyKey } }),
     onSuccess: (invoice) => {
       queryClient.invalidateQueries({ queryKey: ['invoices'] })
       navigate(`/invoices/${invoice.id}`, { replace: true })
@@ -74,7 +82,12 @@ export default function NewInvoicePage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="text-sm text-slate-700">Branch</span>
-            <select value={branchId} onChange={(e) => setBranchId(e.target.value)} required className={`mt-1 ${inputClass}`}>
+            <select
+              value={branchId}
+              onChange={(e) => setBranchId(e.target.value)}
+              required
+              className={`mt-1 ${inputClass}`}
+            >
               <option value="">Select a branch</option>
               {branches.data?.map((branch) => (
                 <option key={branch.id} value={branch.id}>
@@ -86,7 +99,12 @@ export default function NewInvoicePage() {
 
           <label className="block">
             <span className="text-sm text-slate-700">Customer</span>
-            <select value={customerId} onChange={(e) => setCustomerId(e.target.value)} required className={`mt-1 ${inputClass}`}>
+            <select
+              value={customerId}
+              onChange={(e) => setCustomerId(e.target.value)}
+              required
+              className={`mt-1 ${inputClass}`}
+            >
               <option value="">Select a customer</option>
               {customers.data?.map((customer) => (
                 <option key={customer.id} value={customer.id}>
@@ -108,7 +126,10 @@ export default function NewInvoicePage() {
           {lines.map((line) => {
             const product = products.data?.find((p) => p.id === line.productId)
             return (
-              <div key={line.key} className="grid grid-cols-[1fr_7rem_2rem] items-center gap-3 sm:grid-cols-[1fr_7rem_9rem_4rem_2rem]">
+              <div
+                key={line.key}
+                className="grid grid-cols-[1fr_7rem_2rem] items-center gap-3 sm:grid-cols-[1fr_7rem_9rem_4rem_2rem]"
+              >
                 <select
                   value={line.productId}
                   onChange={(e) => updateLine(line.key, { productId: e.target.value })}
@@ -134,7 +155,9 @@ export default function NewInvoicePage() {
                 <span className="hidden text-right text-sm text-slate-600 sm:block">
                   {product && `${formatMoney(product.price)} / ${product.unitName}`}
                 </span>
-                <span className="hidden text-right text-sm text-slate-600 sm:block">{product && `${product.gstRatePercent}%`}</span>
+                <span className="hidden text-right text-sm text-slate-600 sm:block">
+                  {product && `${product.gstRatePercent}%`}
+                </span>
                 <button
                   type="button"
                   onClick={() => setLines((current) => current.filter((l) => l.key !== line.key))}

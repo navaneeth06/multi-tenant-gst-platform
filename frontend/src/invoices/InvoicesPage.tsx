@@ -48,7 +48,10 @@ export default function InvoicesPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-semibold text-slate-900">Invoices</h1>
         {can('invoice:add') && (
-          <Link to="/invoices/new" className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">
+          <Link
+            to="/invoices/new"
+            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+          >
             New invoice
           </Link>
         )}
@@ -91,7 +94,9 @@ export default function InvoicesPage() {
                         {invoice.invoiceNumber}
                       </Link>
                     </td>
-                    <td className="px-4 py-3 text-slate-600">{invoice.invoiceDate && formatDate(invoice.invoiceDate)}</td>
+                    <td className="px-4 py-3 text-slate-600">
+                      {invoice.invoiceDate && formatDate(invoice.invoiceDate)}
+                    </td>
                     <td className="px-4 py-3">{invoice.customerName}</td>
                     <td className="px-4 py-3 text-slate-600">{invoice.branchName}</td>
                     <td className="px-4 py-3 text-right">{formatMoney(invoice.grandTotal)}</td>
