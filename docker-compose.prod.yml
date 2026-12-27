@@ -48,6 +48,21 @@ services:
       start_period: 60s
       retries: 3
 
+  frontend:
+    build: ./frontend
+    image: gst-platform-frontend:latest
+    restart: unless-stopped
+    mem_limit: 64m
+    networks:
+      web:
+        aliases:
+          - gst-web
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
 volumes:
   db-data:
 
