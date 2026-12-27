@@ -1,20 +1,28 @@
-import { createContext, useContext } from 'react'
-import type { User } from '@/lib/api'
+import { api } from '@/lib/api'
+import { queryClient } from '@/lib/queryClient'
+import { useSession, type Session } from '@/lib/session'
 
-export type AuthContextValue = {
-  user: User | null
-  restoring: boolean
-  can: (permission: string) => boolean
-  login: (email: string, password: string) => Promise<void>
-  logout: () => Promise<void>
+async function login(email: string, password: string) {
+  const session = await api<Session>(
+    '/auth/login',
+    { method: 'POST', body: JSON.stringify({ email, password }) },
+    false,
+  )
+  useSession.getState().start(session)
 }
 
-export const AuthContext = createContext<AuthContextValue | null>(null)
+async function logout() {
+  const { refreshToken, end } = useSession.getState()
+  end()
+  queryClient.clear()
+  if (refreshToken) {
+    await api('/auth/logout', { method: 'POST', body: JSON.stringify({ refreshToken }) }, false).catch(() => {})
+  }
+}
 
 export function useAuth() {
-  const auth = useContext(AuthContext)
-  if (!auth) {
-    throw new Error('useAuth must be used inside AuthProvider')
-  }
-  return auth
+  const user = useSession((state) => state.user)
+  const permissions = useSession((state) => state.permissions)
+  const can = (permission: string) => permissions.includes(permission)
+  return { user, can, login, logout }
 }

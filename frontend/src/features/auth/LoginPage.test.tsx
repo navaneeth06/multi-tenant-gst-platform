@@ -1,17 +1,21 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it } from 'vitest'
-import { ApiError } from '@/lib/api'
-import { withAuth } from '@/test/auth'
+import { describe, expect, it, vi } from 'vitest'
 import LoginPage from './LoginPage'
 
 describe('LoginPage', () => {
   it('shows the server error and keeps the email', async () => {
-    const login = async () => {
-      throw new ApiError('Invalid email or password', 401)
-    }
-    render(<MemoryRouter>{withAuth(<LoginPage />, { user: null, login })}</MemoryRouter>)
+    const response = new Response(JSON.stringify({ message: 'Invalid email or password' }), { status: 401 })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => response),
+    )
+    render(
+      <MemoryRouter>
+        <LoginPage />
+      </MemoryRouter>,
+    )
 
     await userEvent.type(screen.getByLabelText('Email'), 'asha@abc.test')
     await userEvent.type(screen.getByLabelText('Password'), 'wrong-password')

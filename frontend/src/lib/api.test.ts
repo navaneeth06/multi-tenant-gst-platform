@@ -1,5 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, clearSession, saveSession, type User } from './api'
+import { describe, expect, it, vi } from 'vitest'
+import { api, ApiError } from './api'
+import { useSession, type User } from './session'
 
 const user: User = { id: 'u1', name: 'Asha', email: 'asha@abc.test', tenantId: 't1', tenantName: 'ABC Traders' }
 
@@ -8,9 +9,6 @@ function json(status: number, body: unknown) {
 }
 
 describe('api', () => {
-  beforeEach(() => clearSession())
-  afterEach(() => vi.unstubAllGlobals())
-
   it('refreshes once when several requests get 401 together', async () => {
     let refreshes = 0
     vi.stubGlobal(
@@ -24,13 +22,13 @@ describe('api', () => {
         return authorized ? json(200, { data: 'ok' }) : json(401, { message: 'Expired' })
       }),
     )
-    saveSession({ accessToken: 'old', refreshToken: 'first', user, permissions: [] })
+    useSession.getState().start({ accessToken: 'old', refreshToken: 'first', user, permissions: [] })
 
     const results = await Promise.all([api('/a'), api('/b'), api('/c')])
 
     expect(results).toEqual(['ok', 'ok', 'ok'])
     expect(refreshes).toBe(1)
-    expect(localStorage.getItem('refreshToken')).toBe('next')
+    expect(useSession.getState().refreshToken).toBe('next')
   })
 
   it('throws the message the server sent', async () => {

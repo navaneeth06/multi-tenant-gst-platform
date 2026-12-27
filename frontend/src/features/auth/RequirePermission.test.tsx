@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { describe, expect, it } from 'vitest'
-import { withAuth } from '@/test/auth'
+import { signIn } from '@/test/session'
 import RequirePermission from './RequirePermission'
 
 function renderGuarded(permissions: string[]) {
@@ -14,7 +14,8 @@ function renderGuarded(permissions: string[]) {
       </Routes>
     </MemoryRouter>
   )
-  render(withAuth(page, { can: (permission) => permissions.includes(permission) }))
+  signIn(permissions)
+  render(page)
 }
 
 describe('RequirePermission', () => {
