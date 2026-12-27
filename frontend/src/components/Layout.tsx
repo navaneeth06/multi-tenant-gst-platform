@@ -31,7 +31,7 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-screen bg-slate-50">
-      <aside className="hidden w-56 shrink-0 bg-slate-900 p-4 md:block">
+      <aside className="sticky top-0 hidden h-screen w-56 shrink-0 overflow-y-auto bg-slate-900 p-4 md:block">
         <p className="mb-6 px-3 font-semibold text-white">GST Platform</p>
         <nav className="space-y-1">
           {links.map((item) => (

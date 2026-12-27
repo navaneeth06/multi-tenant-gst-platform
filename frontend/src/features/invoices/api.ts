@@ -3,23 +3,21 @@ import { api, type Page } from '@/lib/api'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import type { Invoice, InvoiceBranch, InvoiceRequest, InvoiceSummary } from './types'
 
-export const PAGE_SIZE = 20
-
 export const invoiceKeys = {
   all: ['invoices'] as const,
-  list: (search: string, page: number) => [...invoiceKeys.all, 'list', { search, page }] as const,
+  list: (search: string, page: number, size: number) => [...invoiceKeys.all, 'list', { search, page, size }] as const,
   detail: (id: string) => [...invoiceKeys.all, 'detail', id] as const,
   branches: ['invoice-branches'] as const,
   preview: (body: string | null) => ['invoice-preview', body] as const,
 }
 
-export function useInvoices(search: string, page: number) {
-  const query = new URLSearchParams({ page: String(page - 1), size: String(PAGE_SIZE) })
+export function useInvoices(search: string, page: number, size: number) {
+  const query = new URLSearchParams({ page: String(page - 1), size: String(size) })
   if (search) {
     query.set('search', search)
   }
   return useQuery({
-    queryKey: invoiceKeys.list(search, page),
+    queryKey: invoiceKeys.list(search, page, size),
     queryFn: () => api<Page<InvoiceSummary>>(`/invoices?${query}`),
     placeholderData: keepPreviousData,
   })

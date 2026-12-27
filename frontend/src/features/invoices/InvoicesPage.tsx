@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import Pagination from '@/components/ui/Pagination'
 import Table, { type Column } from '@/components/ui/Table'
 import { buttonClass, inputClass } from '@/components/ui/styles'
 import { useAuth } from '@/features/auth/useAuth'
 import { formatDate, formatMoney } from '@/lib/format'
+import { PAGE_SIZES } from '@/lib/pagination'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
-import { PAGE_SIZE, useInvoices } from './api'
+import { useInvoices } from './api'
 import StatusBadge from './StatusBadge'
 import type { InvoiceSummary } from './types'
 
@@ -30,23 +32,41 @@ export default function InvoicesPage() {
   const [params, setParams] = useSearchParams()
   const search = params.get('search') ?? ''
   const page = Math.max(Number(params.get('page')) || 1, 1)
+  const requestedSize = Number(params.get('size'))
+  const size = PAGE_SIZES.includes(requestedSize) ? requestedSize : 10
 
   const [input, setInput] = useState(search)
   const typed = useDebouncedValue(input.trim(), 300)
 
   useEffect(() => {
     if (typed !== search) {
-      setParams(typed ? { search: typed } : {}, { replace: true })
+      setParams(
+        (current) => {
+          const next = new URLSearchParams(current)
+          next.delete('page')
+          if (typed) next.set('search', typed)
+          else next.delete('search')
+          return next
+        },
+        { replace: true },
+      )
     }
   }, [typed, search, setParams])
 
-  const invoices = useInvoices(search, page)
+  const invoices = useInvoices(search, page, size)
   const data = invoices.data
 
-  function pageLink(target: number) {
+  function pageHref(target: number) {
     const next = new URLSearchParams(params)
     next.set('page', String(target))
     return `?${next}`
+  }
+
+  function changeSize(newSize: number) {
+    const next = new URLSearchParams(params)
+    next.delete('page')
+    next.set('size', String(newSize))
+    setParams(next)
   }
 
   return (
@@ -79,34 +99,17 @@ export default function InvoicesPage() {
         <>
           <Table columns={columns} rows={data.content} rowKey={(invoice) => invoice.id!} />
 
-          <div className="flex items-center justify-between text-sm text-slate-600">
-            <span>
-              {(page - 1) * PAGE_SIZE + 1}–{(page - 1) * PAGE_SIZE + data.content.length} of {data.totalElements}
-            </span>
-            {data.totalPages > 1 && (
-              <div className="flex gap-2">
-                <PageButton to={pageLink(page - 1)} disabled={page <= 1}>
-                  Previous
-                </PageButton>
-                <PageButton to={pageLink(page + 1)} disabled={page >= data.totalPages}>
-                  Next
-                </PageButton>
-              </div>
-            )}
-          </div>
+          <Pagination
+            page={page}
+            size={size}
+            totalPages={data.totalPages}
+            totalElements={data.totalElements}
+            shownOnPage={data.content.length}
+            pageHref={pageHref}
+            onSizeChange={changeSize}
+          />
         </>
       )}
     </div>
-  )
-}
-
-function PageButton({ to, disabled, children }: { to: string; disabled: boolean; children: string }) {
-  if (disabled) {
-    return <span className={`${buttonClass('secondary')} opacity-50`}>{children}</span>
-  }
-  return (
-    <Link to={to} className={buttonClass('secondary')}>
-      {children}
-    </Link>
   )
 }
