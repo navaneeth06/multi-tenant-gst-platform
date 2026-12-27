@@ -28,6 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.Month;
 import java.time.ZoneId;
@@ -66,7 +67,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         // Fast path for retries; re-checked below once the counter is locked.
         Optional<Invoice> existing = findByIdempotencyKey(tenantId, key);
         if (existing.isPresent()) {
-            return toAccessibleResponse(existing.get());
+            return toRetryResponse(existing.get(), request);
         }
 
         Invoice invoice = buildInvoice(tenantId, branch, request);
@@ -83,7 +84,7 @@ public class InvoiceServiceImpl implements InvoiceService {
         // before using up a number.
         existing = findByIdempotencyKey(tenantId, key);
         if (existing.isPresent()) {
-            return toAccessibleResponse(existing.get());
+            return toRetryResponse(existing.get(), request);
         }
 
         int nextNumber = counter.getLastInvoiceNumber() + 1;
@@ -199,6 +200,37 @@ public class InvoiceServiceImpl implements InvoiceService {
         counterRepository.createIfAbsent(gstRegistrationId, financialYear);
         return counterRepository.findForUpdate(gstRegistrationId, financialYear)
                 .orElseThrow(() -> new IllegalStateException("Invoice counter row is missing"));
+    }
+
+    /**
+     * A retry must describe the invoice the key was first used for. The saved
+     * invoice records the branch, customer and lines, so it is compared with
+     * the request directly instead of storing a hash of the first request.
+     */
+    private InvoiceResponse toRetryResponse(Invoice invoice, CreateInvoiceRequest request) {
+        requireBranchAccess(invoice.getBranch().getId());
+
+        List<String> savedLines = invoice.getItems().stream()
+                .map(item -> line(item.getProduct().getId(), item.getQuantity()))
+                .sorted()
+                .toList();
+        List<String> requestedLines = request.items().stream()
+                .map(item -> line(item.productId(), item.quantity()))
+                .sorted()
+                .toList();
+
+        boolean sameRequest = invoice.getBranch().getId().equals(request.branchId())
+                && invoice.getCustomer().getId().equals(request.customerId())
+                && savedLines.equals(requestedLines);
+        if (!sameRequest) {
+            throw new AppException("Idempotency-Key was already used for a different invoice", HttpStatus.CONFLICT);
+        }
+        return invoiceMapper.toResponse(invoice);
+    }
+
+    // Quantities are stored with 4 decimals, so 3 and 3.0000 must compare equal.
+    private String line(UUID productId, BigDecimal quantity) {
+        return productId + ":" + quantity.stripTrailingZeros().toPlainString();
     }
 
     private Optional<Invoice> findByIdempotencyKey(UUID tenantId, String key) {
