@@ -9,6 +9,8 @@ import DashboardPage from '@/features/dashboard/DashboardPage'
 import InvoicePage from '@/features/invoices/InvoicePage'
 import InvoicesPage from '@/features/invoices/InvoicesPage'
 import NewInvoicePage from '@/features/invoices/NewInvoicePage'
+import { EditProductPage, NewProductPage } from '@/features/products/ProductFormPage'
+import ProductsPage from '@/features/products/ProductsPage'
 import ErrorPage from './ErrorPage'
 import NotFoundPage from './NotFoundPage'
 
@@ -48,6 +50,18 @@ export const router = createBrowserRouter([
               {
                 element: <RequirePermission permission="customer:edit" />,
                 children: [{ path: 'customers/:id', element: <EditCustomerPage /> }],
+              },
+              {
+                element: <RequirePermission permission="product:view" />,
+                children: [{ path: 'products', element: <ProductsPage /> }],
+              },
+              {
+                element: <RequirePermission permission="product:add" />,
+                children: [{ path: 'products/new', element: <NewProductPage /> }],
+              },
+              {
+                element: <RequirePermission permission="product:edit" />,
+                children: [{ path: 'products/:id', element: <EditProductPage /> }],
               },
               { path: '*', element: <NotFoundPage /> },
             ],
