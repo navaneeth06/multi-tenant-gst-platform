@@ -3,6 +3,8 @@ import Layout from '@/components/Layout'
 import LoginPage from '@/features/auth/LoginPage'
 import RequireAuth from '@/features/auth/RequireAuth'
 import RequirePermission from '@/features/auth/RequirePermission'
+import { EditCustomerPage, NewCustomerPage } from '@/features/customers/CustomerFormPage'
+import CustomersPage from '@/features/customers/CustomersPage'
 import DashboardPage from '@/features/dashboard/DashboardPage'
 import InvoicePage from '@/features/invoices/InvoicePage'
 import InvoicesPage from '@/features/invoices/InvoicesPage'
@@ -34,6 +36,18 @@ export const router = createBrowserRouter([
               {
                 element: <RequirePermission permission="invoice:add" />,
                 children: [{ path: 'invoices/new', element: <NewInvoicePage /> }],
+              },
+              {
+                element: <RequirePermission permission="customer:view" />,
+                children: [{ path: 'customers', element: <CustomersPage /> }],
+              },
+              {
+                element: <RequirePermission permission="customer:add" />,
+                children: [{ path: 'customers/new', element: <NewCustomerPage /> }],
+              },
+              {
+                element: <RequirePermission permission="customer:edit" />,
+                children: [{ path: 'customers/:id', element: <EditCustomerPage /> }],
               },
               { path: '*', element: <NotFoundPage /> },
             ],
