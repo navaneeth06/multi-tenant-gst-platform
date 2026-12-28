@@ -1,12 +1,10 @@
-import { useEffect, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import Pagination from '@/components/ui/Pagination'
 import Table, { type Column } from '@/components/ui/Table'
 import { buttonClass, inputClass } from '@/components/ui/styles'
 import { useAuth } from '@/features/auth/useAuth'
 import { formatDate, formatMoney } from '@/lib/format'
-import { PAGE_SIZES } from '@/lib/pagination'
-import { useDebouncedValue } from '@/lib/useDebouncedValue'
+import { useListParams } from '@/lib/useListParams'
 import { useInvoices } from './api'
 import StatusBadge from './StatusBadge'
 import type { InvoiceSummary } from './types'
@@ -30,45 +28,10 @@ const columns: Column<InvoiceSummary>[] = [
 export default function InvoicesPage() {
   const { can } = useAuth()
   const navigate = useNavigate()
-  const [params, setParams] = useSearchParams()
-  const search = params.get('search') ?? ''
-  const page = Math.max(Number(params.get('page')) || 1, 1)
-  const requestedSize = Number(params.get('size'))
-  const size = PAGE_SIZES.includes(requestedSize) ? requestedSize : 10
-
-  const [input, setInput] = useState(search)
-  const typed = useDebouncedValue(input.trim(), 300)
-
-  useEffect(() => {
-    if (typed !== search) {
-      setParams(
-        (current) => {
-          const next = new URLSearchParams(current)
-          next.delete('page')
-          if (typed) next.set('search', typed)
-          else next.delete('search')
-          return next
-        },
-        { replace: true },
-      )
-    }
-  }, [typed, search, setParams])
+  const { search, page, size, input, setInput, pageHref, changeSize } = useListParams()
 
   const invoices = useInvoices(search, page, size)
   const data = invoices.data
-
-  function pageHref(target: number) {
-    const next = new URLSearchParams(params)
-    next.set('page', String(target))
-    return `?${next}`
-  }
-
-  function changeSize(newSize: number) {
-    const next = new URLSearchParams(params)
-    next.delete('page')
-    next.set('size', String(newSize))
-    setParams(next)
-  }
 
   return (
     <div className="space-y-4">

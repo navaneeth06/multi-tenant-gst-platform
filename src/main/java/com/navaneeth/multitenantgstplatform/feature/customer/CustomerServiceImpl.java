@@ -18,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.util.UUID;
 
@@ -44,6 +45,7 @@ public class CustomerServiceImpl implements CustomerService {
                 .orElseThrow(() -> new AppException("State not found", HttpStatus.NOT_FOUND));
 
         Customer customer = customerMapper.toEntity(request);
+        clearBlankFields(customer);
         customer.setTenant(tenant);
         customer.setState(state);
 
@@ -85,6 +87,7 @@ public class CustomerServiceImpl implements CustomerService {
                 .orElseThrow(() -> new AppException("Customer not found", HttpStatus.NOT_FOUND));
 
         customerMapper.updateCustomer(request, customer);
+        clearBlankFields(customer);
 
         if (request.stateId() != null) {
             State state = stateRepository.findById(request.stateId())
@@ -114,5 +117,17 @@ public class CustomerServiceImpl implements CustomerService {
                     "Cannot delete this customer — they have existing invoices on record", HttpStatus.CONFLICT
             );
         }
+    }
+
+    // An empty optional field means "none". On update a missing field leaves the value alone, while an empty one clears it.
+    private void clearBlankFields(Customer customer) {
+        customer.setGstin(blankToNull(customer.getGstin()));
+        customer.setPhone(blankToNull(customer.getPhone()));
+        customer.setEmail(blankToNull(customer.getEmail()));
+        customer.setAddress(blankToNull(customer.getAddress()));
+    }
+
+    private static String blankToNull(String value) {
+        return StringUtils.hasText(value) ? value.trim() : null;
     }
 }
