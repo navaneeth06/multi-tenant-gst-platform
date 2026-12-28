@@ -45,6 +45,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
@@ -81,7 +82,10 @@ public class DemoSeeder {
     @Transactional
     public void seed() {
 
-        if (userRepository.existsByEmail(DEMO_EMAIL)) {
+        Optional<User> demoUser = userRepository.findByEmail(DEMO_EMAIL);
+        if (demoUser.isPresent()) {
+            // An existing demo keeps its data but gets the permissions of this version.
+            demoUser.get().getRoles().forEach(role -> role.setPermissions(demoPermissions()));
             return;
         }
 
@@ -147,10 +151,10 @@ public class DemoSeeder {
 
     private void createDemoUser(List<UUID> branchIds) {
 
-        UUID roleId = roleService.createRole(new CreateRoleRequest("Demo", "demo", "View everything and create invoices")).id();
+        UUID roleId = roleService.createRole(new CreateRoleRequest(
+                "Demo", "demo", "View everything, create invoices, add and edit customers and products")).id();
 
-        Set<UUID> permissionIds = permissionRepository.findAll().stream()
-                .filter(this::allowedForDemo)
+        Set<UUID> permissionIds = demoPermissions().stream()
                 .map(Permission::getId)
                 .collect(Collectors.toSet());
         rolePermissionService.updatePermissions(roleId, new RolePermissionRequest(permissionIds));
@@ -158,9 +162,18 @@ public class DemoSeeder {
         userService.createUser(new CreateUserRequest("Demo User", DEMO_EMAIL, DEMO_PASSWORD, List.of(roleId), branchIds));
     }
 
+    private Set<Permission> demoPermissions() {
+        return permissionRepository.findAll().stream()
+                .filter(this::allowedForDemo)
+                .collect(Collectors.toSet());
+    }
+
     private boolean allowedForDemo(Permission permission) {
-        return permission.getAction().equals("view")
-                || (permission.getModule().getSlug().equals("invoice") && permission.getAction().equals("add"));
+        String module = permission.getModule().getSlug();
+        String action = permission.getAction();
+        return action.equals("view")
+                || (module.equals("invoice") && action.equals("add"))
+                || ((module.equals("customer") || module.equals("product")) && (action.equals("add") || action.equals("edit")));
     }
 
     private void createInvoices(List<UUID> branchIds, List<UUID> customerIds, List<UUID> productIds) {

@@ -54,6 +54,16 @@ class DemoSeederTest extends IntegrationTest {
         assertThat(api.post("/roles", Map.of("name", "Admin2", "slug", "admin2"), token).status()).isEqualTo(403);
     }
 
+    @Test
+    void demoUserCanEditCustomersAndProductsButNotDeleteThem() {
+        String customerId = firstOnPage("/customers");
+        String productId = firstOnPage("/products");
+
+        assertThat(api.patch("/customers/" + customerId, Map.of("phone", "9800000000"), token).status()).isEqualTo(200);
+        assertThat(api.delete("/customers/" + customerId, token).status()).isEqualTo(403);
+        assertThat(api.delete("/products/" + productId, token).status()).isEqualTo(403);
+    }
+
     private String firstId(String path) {
         return api.get(path, token).data().get(0).get("id").asText();
     }
