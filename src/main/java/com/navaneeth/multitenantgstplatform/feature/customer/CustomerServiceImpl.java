@@ -11,7 +11,6 @@ import com.navaneeth.multitenantgstplatform.feature.customer.dto.CustomerRespons
 import com.navaneeth.multitenantgstplatform.feature.customer.dto.UpdateCustomerRequest;
 import com.navaneeth.multitenantgstplatform.feature.master.state.State;
 import com.navaneeth.multitenantgstplatform.feature.master.state.StateRepository;
-import com.navaneeth.multitenantgstplatform.feature.tenant.Tenant;
 import com.navaneeth.multitenantgstplatform.feature.tenant.TenantRepository;
 import com.navaneeth.multitenantgstplatform.infrastructure.security.SecurityContextService;
 import lombok.RequiredArgsConstructor;
@@ -38,15 +37,12 @@ public class CustomerServiceImpl implements CustomerService {
 
         UUID tenantId = securityContextService.requireTenantId();
 
-        Tenant tenant = tenantRepository.findById(tenantId)
-                .orElseThrow(() -> new AppException("Tenant not found", HttpStatus.NOT_FOUND));
-
         State state = stateRepository.findById(request.stateId())
                 .orElseThrow(() -> new AppException("State not found", HttpStatus.NOT_FOUND));
 
         Customer customer = customerMapper.toEntity(request);
         clearBlankFields(customer);
-        customer.setTenant(tenant);
+        customer.setTenant(tenantRepository.getReferenceById(tenantId));
         customer.setState(state);
 
         Customer saved = customerRepository.save(customer);

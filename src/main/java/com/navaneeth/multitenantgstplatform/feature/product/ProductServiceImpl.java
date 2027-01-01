@@ -15,7 +15,6 @@ import com.navaneeth.multitenantgstplatform.feature.master.unit.UnitRepository;
 import com.navaneeth.multitenantgstplatform.feature.product.dto.CreateProductRequest;
 import com.navaneeth.multitenantgstplatform.feature.product.dto.ProductResponse;
 import com.navaneeth.multitenantgstplatform.feature.product.dto.UpdateProductRequest;
-import com.navaneeth.multitenantgstplatform.feature.tenant.Tenant;
 import com.navaneeth.multitenantgstplatform.feature.tenant.TenantRepository;
 import com.navaneeth.multitenantgstplatform.infrastructure.security.SecurityContextService;
 import lombok.RequiredArgsConstructor;
@@ -47,11 +46,8 @@ public class ProductServiceImpl implements ProductService {
             throw new AppException("A product with this SKU already exists", HttpStatus.CONFLICT);
         }
 
-        Tenant tenant = tenantRepository.findById(tenantId)
-                .orElseThrow(() -> new AppException("Tenant not found", HttpStatus.NOT_FOUND));
-
         Product product = productMapper.toEntity(request);
-        product.setTenant(tenant);
+        product.setTenant(tenantRepository.getReferenceById(tenantId));
         product.setHsnCode(resolveHsnCode(request.hsnCodeId()));
         product.setGstRate(resolveGstRate(request.gstRateId()));
         product.setUnit(resolveUnit(request.unitId()));
