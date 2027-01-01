@@ -1,12 +1,9 @@
 package com.navaneeth.multitenantgstplatform.feature.invoice;
 
-import com.navaneeth.multitenantgstplatform.feature.authorization.UserBranchAccessService;
-import org.springframework.http.HttpStatus;
 import com.navaneeth.multitenantgstplatform.common.exception.AppException;
 import com.navaneeth.multitenantgstplatform.common.response.PageResponse;
 import com.navaneeth.multitenantgstplatform.common.response.Paging;
-import com.navaneeth.multitenantgstplatform.feature.user.User;
-import com.navaneeth.multitenantgstplatform.feature.user.UserRepository;
+import com.navaneeth.multitenantgstplatform.feature.authorization.UserBranchAccessService;
 import com.navaneeth.multitenantgstplatform.feature.branch.Branch;
 import com.navaneeth.multitenantgstplatform.feature.branch.BranchRepository;
 import com.navaneeth.multitenantgstplatform.feature.customer.Customer;
@@ -19,11 +16,14 @@ import com.navaneeth.multitenantgstplatform.feature.invoice.dto.InvoiceResponse;
 import com.navaneeth.multitenantgstplatform.feature.invoice.dto.InvoiceSummaryResponse;
 import com.navaneeth.multitenantgstplatform.feature.product.Product;
 import com.navaneeth.multitenantgstplatform.feature.product.ProductRepository;
+import com.navaneeth.multitenantgstplatform.feature.user.User;
+import com.navaneeth.multitenantgstplatform.feature.user.UserRepository;
 import com.navaneeth.multitenantgstplatform.infrastructure.security.SecurityContextService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -72,8 +72,8 @@ public class InvoiceServiceImpl implements InvoiceService {
 
         Invoice invoice = buildInvoice(tenantId, branch, request);
 
-        User createdBy = userRepository.findById(securityContextService.getCurrentUserId())
-                .orElseThrow(() -> new AppException("Authenticated user not found", HttpStatus.UNAUTHORIZED));
+        // The JWT filter has already loaded this user, so a reference is enough: no extra SELECT.
+        User createdBy = userRepository.getReferenceById(securityContextService.getCurrentUserId());
 
         LocalDate invoiceDate = LocalDate.now(INDIA);
         String financialYear = resolveFinancialYear(invoiceDate);

@@ -5,7 +5,6 @@ import com.navaneeth.multitenantgstplatform.feature.gstregistration.dto.CreateGS
 import com.navaneeth.multitenantgstplatform.feature.gstregistration.dto.GSTRegistrationResponse;
 import com.navaneeth.multitenantgstplatform.feature.master.state.State;
 import com.navaneeth.multitenantgstplatform.feature.master.state.StateRepository;
-import com.navaneeth.multitenantgstplatform.feature.tenant.Tenant;
 import com.navaneeth.multitenantgstplatform.feature.tenant.TenantRepository;
 import com.navaneeth.multitenantgstplatform.infrastructure.security.SecurityContextService;
 import org.springframework.http.HttpStatus;
@@ -61,14 +60,11 @@ public class GSTRegistrationServiceImpl implements GSTRegistrationService {
             throw new AppException("This GSTIN is already registered for this tenant.", HttpStatus.BAD_REQUEST);
         }
 
-        Tenant tenant = tenantRepository.findById(tenantId)
-                .orElseThrow(() -> new AppException("Tenant not found", HttpStatus.NOT_FOUND));
-
         State state = stateRepository.findById(request.stateId())
                 .orElseThrow(() -> new AppException("State not found", HttpStatus.NOT_FOUND));
 
         GSTRegistration registration = gstRegistrationMapper.toEntity(request);
-        registration.setTenant(tenant);
+        registration.setTenant(tenantRepository.getReferenceById(tenantId));
         registration.setState(state);
         registration.setStatus("ACTIVE");
 

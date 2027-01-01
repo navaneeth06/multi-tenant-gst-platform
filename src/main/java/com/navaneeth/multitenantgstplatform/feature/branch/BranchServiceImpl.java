@@ -10,7 +10,6 @@ import com.navaneeth.multitenantgstplatform.feature.branch.dto.CreateBranchReque
 import com.navaneeth.multitenantgstplatform.feature.branch.dto.UpdateBranchRequest;
 import com.navaneeth.multitenantgstplatform.feature.gstregistration.GSTRegistration;
 import com.navaneeth.multitenantgstplatform.feature.gstregistration.GSTRegistrationRepository;
-import com.navaneeth.multitenantgstplatform.feature.tenant.Tenant;
 import com.navaneeth.multitenantgstplatform.feature.tenant.TenantRepository;
 import com.navaneeth.multitenantgstplatform.infrastructure.security.SecurityContextService;
 import lombok.RequiredArgsConstructor;
@@ -47,13 +46,6 @@ public class BranchServiceImpl implements BranchService {
             );
         }
 
-        Tenant tenant = tenantRepository.findById(tenantId)
-                .orElseThrow(() ->
-                        new AppException(
-                                "Tenant not found", HttpStatus.NOT_FOUND
-                        )
-                );
-
         // Loading via findByIdAndTenantId (not findById) is deliberate here —
         // it guarantees the registration actually belongs to this tenant,
         // not just that some registration with this ID exists somewhere.
@@ -67,7 +59,7 @@ public class BranchServiceImpl implements BranchService {
 
         Branch branch = branchMapper.toEntity(request);
 
-        branch.setTenant(tenant);
+        branch.setTenant(tenantRepository.getReferenceById(tenantId));
         branch.setGstRegistration(gstRegistration);
 
 
