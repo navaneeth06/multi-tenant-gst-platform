@@ -128,7 +128,7 @@ public class UserServiceImpl implements UserService {
                 .forEach(branchId -> {
                     userBranchAccessRepository.deleteByUser_IdAndBranch_Id(user.getId(), branchId);
                     user.getBranchAccess().removeIf(access ->
-                            access.getBranch().getId().equals(branchId));   // <-- THE FIX for revoke
+                            access.getBranch().getId().equals(branchId));
                 });
 
         // grant anything new
@@ -191,7 +191,7 @@ public class UserServiceImpl implements UserService {
                 UserBranchAccess.builder().user(user).branch(branch).build()
         );
 
-        user.getBranchAccess().add(access);   // <-- THE FIX: keep in-memory state in sync
+        user.getBranchAccess().add(access);
     }
 
     private Set<Role> resolveRoles(UUID tenantId, List<UUID> roleIds) {
